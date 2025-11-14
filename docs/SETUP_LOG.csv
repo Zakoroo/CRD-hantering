@@ -1,0 +1,4 @@
+date, contributor, job, description
+2025-11-14, Hussein Hafid, Create repository, Created empty GitHub repository and added basic structure
+2025-11-14, Hussein Hafid, Initialize Poetry, Created configs for Poetry dependency manager
+2025-11-14, Hussein Hafid, Initialize Django, Initialize Django project
