@@ -62,17 +62,12 @@ body:
       label: "Definition of Ready (DoR) checklist"
       description: "Confirm this task is ready for planning/implementation"
       options:
-        - "Context is clear"
-        - "Done criteria defined"
-        - "Dependencies known"
-        - "Approach/tech notes considered"
-        - "Design attached (if applicable)"
+        - label: "Context is clear"
+        - label: "Done criteria defined"
+        - label: "Dependencies known"
+        - label: "Approach/tech notes considered"
+        - label: "Design attached (if applicable)"
 
-  - type: users
-    id: assignees
-    attributes:
-      label: "Assignees"
-      description: "Optional: assign the people responsible for doing the task"
 
   - type: input
     id: blocking
