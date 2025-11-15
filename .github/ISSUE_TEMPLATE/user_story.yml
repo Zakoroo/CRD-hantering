@@ -58,12 +58,12 @@ body:
       label: "Definition of Ready (DoR)"
       description: "Checklist items to confirm story is ready for planning"
       options:
-        - "Value is clear (end-user benefit)"
-        - "Acceptance criteria defined"
-        - "Dependencies known"
-        - "Test approach considered"
-        - "UX/Design attached (if applicable)"
-        - "No blocking external dependencies"
+        - label: "Value is clear (end-user benefit)"
+        - label: "Acceptance criteria defined"
+        - label: "Dependencies known"
+        - label: "Test approach considered"
+        - label: "UX/Design attached (if applicable)"
+        - label: "No blocking external dependencies"
 
   - type: textarea
     id: done
