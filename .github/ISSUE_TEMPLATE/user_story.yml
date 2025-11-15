@@ -1,0 +1,86 @@
+name: "User Story"
+description: "Capture user value, acceptance criteria, and readiness information"
+title: "story: <concise title>"
+labels:
+  - "type: user story"
+  - "status: backlog"
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: "Story (As a [role], I want [capability], so that [benefit])"
+      description: "One-sentence user story. Keep role, capability and benefit explicit."
+      placeholder: "As a [user], I want to ..., so that ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Acceptance criteria (Given / When / Then)"
+      description: "Clear, testable criteria. Prefer Gherkin-style lines for automation and verification."
+      placeholder: |
+        Given ...
+        When ...
+        Then ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: points
+    attributes:
+      label: "Story points"
+      description: "Relative complexity/effort. Choose the closest Fibonacci-like value."
+      options:
+        - "0"
+        - "1"
+        - "2"
+        - "3"
+        - "5"
+        - "8"
+        - "13"
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Priority"
+      description: "Used for triage (adjust to your team's conventions)"
+      options:
+        - "Lowest"
+        - "Low"
+        - "Medium"
+        - "High"
+        - "Highest"
+
+  - type: checkboxes
+    id: dor
+    attributes:
+      label: "Definition of Ready (DoR)"
+      description: "Checklist items to confirm story is ready for planning"
+      options:
+        - "Value is clear (end-user benefit)"
+        - "Acceptance criteria defined"
+        - "Dependencies known"
+        - "Test approach considered"
+        - "UX/Design attached (if applicable)"
+        - "No blocking external dependencies"
+
+  - type: textarea
+    id: done
+    attributes:
+      label: "Definition of Done"
+      description: "What must be true for the story to be considered done (e.g., code review, tests, docs, deploy)."
+      placeholder: "- Code reviewed\n- Automated tests added\n- Tested in staging\n- Docs updated"
+
+  - type: input
+    id: epic
+    attributes:
+      label: "Epic / Parent"
+      description: "Optional link or issue number for the parent epic (e.g. https://... or #123)"
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Additional context / attachments"
+      description: "Paste logs, screenshots or links to recordings or designs. (Issue forms don't accept file uploads — paste or link files.)"
+      placeholder: "Links / notes / reproduction tips..."

@@ -1,0 +1,96 @@
+name: "Task"
+description: "Technical task that supports a story or maintenance"
+title: "task: <concise title>"
+labels:
+  - "type: task"
+  - "status: backlog"
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: "Context"
+      description: "What and why — short explanation that explains the purpose and user/business value."
+      placeholder: "Why are we doing this? How does it support a story or maintenance goal?"
+    validations:
+      required: true
+
+  - type: input
+    id: related
+    attributes:
+      label: "Related story / epic"
+      description: "Link or issue number for the parent story/epic (e.g. #123 or https://...)"
+      placeholder: "#123 or https://github.com/owner/repo/issues/123"
+
+  - type: dropdown
+    id: estimate
+    attributes:
+      label: "Estimate"
+      description: "Choose time estimate or points (adjust to your team's scale)"
+      options:
+        - "30m"
+        - "1h"
+        - "2h"
+        - "4h"
+        - "1d"
+        - "2d"
+        - "3d"
+        - "5d"
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Priority"
+      description: "Triage priority for this task"
+      options:
+        - "Low"
+        - "Medium"
+        - "High"
+        - "Urgent"
+
+  - type: textarea
+    id: done
+    attributes:
+      label: "Done criteria"
+      description: "Concrete evidence that shows the task is complete. Prefer a short checklist."
+      placeholder: "- Code merged and reviewed\n- Tests added/updated\n- Deployed to staging and smoke-tested"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: dor
+    attributes:
+      label: "Definition of Ready (DoR) checklist"
+      description: "Confirm this task is ready for planning/implementation"
+      options:
+        - "Context is clear"
+        - "Done criteria defined"
+        - "Dependencies known"
+        - "Approach/tech notes considered"
+        - "Design attached (if applicable)"
+
+  - type: users
+    id: assignees
+    attributes:
+      label: "Assignees"
+      description: "Optional: assign the people responsible for doing the task"
+
+  - type: input
+    id: blocking
+    attributes:
+      label: "Blocking / dependencies"
+      description: "Issue numbers or links that block this work (comma separated)"
+      placeholder: "#12, https://.../issues/34"
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: "Testing / validation notes"
+      description: "How should reviewers/testers validate this task? Include commands, environment, or acceptance checks."
+      placeholder: "Steps to verify the change in staging, sample API calls, or expected output."
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Additional context / attachments"
+      description: "Screenshots, logs, links to designs or recordings. (Paste links or text; file uploads must be linked.)"
+      placeholder: "Links / notes / reproduction tips..."
