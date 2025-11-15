@@ -36,17 +36,6 @@ body:
         - "3d"
         - "5d"
 
-  - type: dropdown
-    id: priority
-    attributes:
-      label: "Priority"
-      description: "Triage priority for this task"
-      options:
-        - "Low"
-        - "Medium"
-        - "High"
-        - "Urgent"
-
   - type: textarea
     id: done
     attributes:
@@ -67,7 +56,6 @@ body:
         - label: "Dependencies known"
         - label: "Approach/tech notes considered"
         - label: "Design attached (if applicable)"
-
 
   - type: input
     id: blocking
