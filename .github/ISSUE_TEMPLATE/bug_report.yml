@@ -45,11 +45,11 @@ body:
       label: "Severity"
       description: "How severe is the bug for users?"
       options:
-        - "Blocker — product unusable"
-        - "Critical — key functionality broken"
-        - "Major — important but has workaround"
-        - "Minor — small issue or UI glitch"
-        - "Trivial — cosmetic/low impact"
+        - Blocker — product unusable
+        - Critical — key functionality broken
+        - Major — important but has workaround
+        - Minor — small issue or UI glitch
+        - Trivial — cosmetic/low impact
 
   - type: checkboxes
     id: safety
@@ -57,9 +57,9 @@ body:
       label: "Safety / Attachments"
       description: "Quick checklist to help triage"
       options:
-        - "Reproducible"
-        - "Has logs/trace attached"
-        - "Has failing test (if applicable)"
+        - Reproducible
+        - Has logs/trace attached
+        - Has failing test (if applicable)
 
   - type: textarea
     id: notes
