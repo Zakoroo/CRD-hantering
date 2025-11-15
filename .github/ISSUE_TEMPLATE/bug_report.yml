@@ -57,9 +57,9 @@ body:
       label: "Safety / Attachments"
       description: "Quick checklist to help triage"
       options:
-        - Reproducible
-        - Has logs/trace attached
-        - Has failing test (if applicable)
+        - label: "Reproducible"
+        - label: "Has logs/trace attached"
+        - label: "Has failing test (if applicable)"
 
   - type: textarea
     id: notes
