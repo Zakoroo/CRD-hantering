@@ -40,18 +40,6 @@ body:
         - "8"
         - "13"
 
-  - type: dropdown
-    id: priority
-    attributes:
-      label: "Priority"
-      description: "Used for triage (adjust to your team's conventions)"
-      options:
-        - "Lowest"
-        - "Low"
-        - "Medium"
-        - "High"
-        - "Highest"
-
   - type: checkboxes
     id: dor
     attributes:
