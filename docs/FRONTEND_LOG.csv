@@ -1,1 +1,8 @@
 date, contributor, job, description
+2025-11-16, Team, Setup, Vue 3 + Vite project initialized
+2025-11-16, Team, Setup, Installed Tailwind CSS (@tailwindcss/postcss)
+2025-11-16, Team, Setup, Installed PrimeVue UI library
+2025-11-16, Team, Setup, Installed Axios for API calls
+2025-11-16, Team, Setup, Created project structure (components/services/stores)
+2025-11-16, Team, Config, Added .env for API base URL
+2025-11-16, Team, Config, Configured Vue Router and Pinia
