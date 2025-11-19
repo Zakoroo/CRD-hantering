@@ -9,7 +9,7 @@ class Tags(models.Model):
 
 
     def __str__(self):
-        self.name
+        return self.name
 
 
 class Products(models.Model):
@@ -33,7 +33,7 @@ class product_mustTags(models.Model):
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod', 'tag')
+        unique_together = ('prod_id', 'tag')
 
 
 class product_shouldTags(models.Model):
@@ -41,7 +41,7 @@ class product_shouldTags(models.Model):
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod', 'tag')
+        unique_together = ('prod_id', 'tag')
 
 
 
@@ -50,13 +50,13 @@ class products_couldTags(models.Model):
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod', 'tag')
+        unique_together = ('prod_id', 'tag')
 
 
 
 class Architecture_tags(models.Model):
-    arch_id = models.IntegerField(Architectures, on_delete=models.CASCADE)
+    arch_id = models.ForeignKey(Products, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod', 'tag')
+        unique_together = ('arch_id', 'tag')
