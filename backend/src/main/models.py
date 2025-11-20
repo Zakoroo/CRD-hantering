@@ -55,7 +55,7 @@ class products_couldTags(models.Model):
 
 
 class Architecture_tags(models.Model):
-    arch_id = models.ForeignKey(Products, on_delete=models.CASCADE)
+    arch_id = models.ForeignKey(Architectures, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
