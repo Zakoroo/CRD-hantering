@@ -29,34 +29,34 @@ class Architectures(models.Model):
 
 
 class product_mustTags(models.Model):
-    prod_id = models.ForeignKey(Products, on_delete=models.CASCADE)
+    prod = models.ForeignKey(Products, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod_id', 'tag')
+        unique_together = ('prod', 'tag')
 
 
 class product_shouldTags(models.Model):
-    prod_id = models.ForeignKey(Products, on_delete=models.CASCADE)
+    prod = models.ForeignKey(Products, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod_id', 'tag')
+        unique_together = ('prod', 'tag')
 
 
 
 class products_couldTags(models.Model):
-    prod_id = models.ForeignKey(Products, on_delete=models.CASCADE)
+    prod = models.ForeignKey(Products, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('prod_id', 'tag')
+        unique_together = ('prod', 'tag')
 
 
 
 class Architecture_tags(models.Model):
-    arch_id = models.ForeignKey(Architectures, on_delete=models.CASCADE)
+    arch = models.ForeignKey(Architectures, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('arch_id', 'tag')
+        unique_together = ('arch', 'tag')
