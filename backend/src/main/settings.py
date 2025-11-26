@@ -74,9 +74,13 @@ WSGI_APPLICATION = 'main.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "crd_hantering",
+        "USER": "crd_hantering",
+        "PASSWORD": "crd_user_123456",
+        "HOST": "127.0.0.1",
+        "PORT": "5432",
     }
 }
 
