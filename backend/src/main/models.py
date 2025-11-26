@@ -1,64 +1,95 @@
 from django.db import models
 
-
-class Categories(models.Model):
+class Tag(models.Model):
     name = models.CharField(max_length=255, unique=True)
-
-    def __str__(self):
-        return self.name
-
-
-class Tags(models.Model):
-    name = models.CharField(max_length=255, unique=True)
-    category = models.ForeignKey(Categories, on_delete=models.CASCADE)
     deleted = models.BooleanField(default=False)
-    meta_data = models.JSONField(default=dict, blank=True)
+    color = models.CharField(max_length=7)
+    
+    def __str__(self):
+        return self.name
 
+class Product(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+    deleted = models.BooleanField(default=False)
 
     def __str__(self):
         return self.name
 
-class Types(models.Model):
+
+class Architecture(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+    deleted = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.name
+
+class Document(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+    data = models.FileField(upload_to='documents/')
+    
+
+class Priority(models.Model):
     name = models.CharField(max_length=255, unique=True)  # must, should, could
 
     def __str__(self):
         return self.name
 
 
-class Products(models.Model):
+class Requirement(models.Model):
     name = models.CharField(max_length=255, unique=True)
-    meta_data = models.JSONField(default=dict, blank=True)
-    def __str__(self):
-        return self.name
-
-
-class Architectures(models.Model):
-    name = models.CharField(max_length=255, unique=True)
-    meta_data = models.JSONField(default=dict, blank=True)
+    deleted = models.BooleanField(default=False)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.name
 
 
-class Product_requirements(models.Model):
-    product = models.ForeignKey(Products, on_delete=models.CASCADE)
-    architecture = models.ForeignKey(Architectures, on_delete=models.CASCADE)
-    type = models.ForeignKey(Types, on_delete=models.CASCADE)
+class RequirementPriority(models.Model):
+    
+    requirement = models.ForeignKey(Requirement, on_delete=models.CASCADE)
+    priority = models.ForeignKey(Priority, on_delete=models.CASCADE)
+    description = models.CharField(max_length=255)
+    architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE, null=True, blank=True)
     
     class Meta:
-        unique_together = ('product', 'architecture')
+        unique_together = ('requirement', 'priority')
 
+class RequirementPriorityTag(models.Model):
+    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
+    requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
 
-class Product_tags(models.Model):
-    product = models.ForeignKey(Products, on_delete=models.CASCADE)
-    tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
+    class Meta:
+        unique_together = ('tag', 'requirementPriority')
+    
+
+class ProductTag(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = ('product', 'tag')
 
-class Architecture_tags(models.Model):
-    architecture = models.ForeignKey(Architectures, on_delete=models.CASCADE)
-    tag = models.ForeignKey(Tags, on_delete=models.CASCADE)
+
+class Prductdocument(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    document = models.ForeignKey(Document, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ('product', 'document')
+
+    
+# Architecture related stuff
+class ArchitectureTag(models.Model):
+    architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)
+    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = ('architecture', 'tag')
+
+
+class ArchitectureDocument(models.Model):
+    architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)
+    document = models.ForeignKey(Document,on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("architecture","document")
