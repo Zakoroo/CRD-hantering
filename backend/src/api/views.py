@@ -12,8 +12,8 @@ from .serializers import TagSerializer
 def get_all_tags(request):
    ''' Get all non-deleted tags '''
    tags = Tag.objects.filter(deleted=False)
-   TagSerializer = TagSerializer(tags, many=True)
-   return Response(TagSerializer.data)
+   serializer = TagSerializer(tags, many=True)
+   return Response(serializer.data)
 
 @api_view(['GET'])
 def get_tag_by_id(request, tag_id):
