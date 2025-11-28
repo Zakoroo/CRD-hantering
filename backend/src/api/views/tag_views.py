@@ -4,12 +4,15 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 
-from .models import Tag
-from .serializers import TagSerializer 
-# Create your views here.
+from api.models import Tag
+from api.serializers import TagSerializer
+
+
+
+''' Views for tags ''' 
 
 @api_view(['GET'])
-def get_all_tags(request):
+def get_tags(request):
    ''' Get all non-deleted tags '''
    tags = Tag.objects.filter(deleted=False)
    serializer = TagSerializer(tags, many=True)
@@ -18,10 +21,9 @@ def get_all_tags(request):
 @api_view(['GET'])
 def get_tag_by_id(request, tag_id):
    ''' Get a tag by specific id '''
-
    try:
       tag = Tag.objects.get(id=tag_id, deleted=False)
-      serializer = TagSerializer(serializer.data)
+      serializer = TagSerializer(tag)
       return Response(serializer.data)
    except Tag.DoesNotExist:
       return Response(
@@ -60,7 +62,7 @@ def delete_tag(request, tag_id):
    ''' Soft delete a tag by setting deleted = True'''
    try:
       tag = Tag.objects.get(id=tag_id)
-      tag.deleted= True
+      tag.deleted=True
       tag.save()
       return Response(
          {'message': 'Tag deleted successfully'},
@@ -71,3 +73,25 @@ def delete_tag(request, tag_id):
          {'error:' 'Tag not found'},
          status = status.HTTP_404_NOT_FOUND
         )
+   
+
+@api_view(['PATCH'])
+def undelete_tag(request, tag_id):
+    """Restore a soft-deleted tag by setting deleted=False"""
+    try:
+        tag = Tag.objects.get(id=tag_id)
+        if not tag.deleted:
+            return Response(
+                {'message': 'Tag is not deleted'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        tag.deleted = False
+        tag.save()
+        serializer = TagSerializer(tag)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    except Tag.DoesNotExist:
+        return Response(
+            {'error': 'Tag not found'}, 
+            status=status.HTTP_404_NOT_FOUND
+        )
+
