@@ -70,7 +70,7 @@ class ProductTag(models.Model):
         unique_together = ('product', 'tag')
 
 
-class Prductdocument(models.Model):
+class Productdocument(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
 

@@ -22,25 +22,26 @@ def get_products(request):
 
 @api_view(['GET'])
 def get_product_by_id(request, product_id):
-   ''' Get product by id'''
-   try:
-      product = Product.objects.get(id=product_id)
-      serializer = ProductSerializer(product)
-      return Response(serializer.data)
-   except product.DoesNotExist:
-      return Response(
-         {'error:' 'Tag not found'},
-         status = status.HTTP_404_NOT_FOUND
+    """Get product by id"""
+    try:
+        product = Product.objects.get(id=product_id)
+        serializer = ProductSerializer(product)
+        return Response(serializer.data)
+    except Product.DoesNotExist:
+        return Response(
+            {'error': 'Product not found'},
+            status=status.HTTP_404_NOT_FOUND
         )
 
 
 @api_view(['POST'])
 def create_product(request):
-   ''' Create a new product'''
-   serializer = ProductSerializer(data=request.data)
-   if serializer.is_valid():
-      return Response(serializer.data, status=status.HTTP_201_CREATED)
-   return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    """Create a new product"""
+    serializer = ProductSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['PUT'])
@@ -85,7 +86,7 @@ def undelete_product(request, product_id):
         product = Product.objects.get(id=product_id)
         if not product.deleted:
             return Response(
-                {'message': 'Tag is not deleted'}, 
+                {'message': 'Product is not deleted'}, 
                 status=status.HTTP_400_BAD_REQUEST
             )
         product.deleted = False
@@ -94,6 +95,6 @@ def undelete_product(request, product_id):
         return Response(serializer.data, status=status.HTTP_200_OK)
     except Product.DoesNotExist:
         return Response(
-            {'error': 'product not found'}, 
+            {'error': 'Product not found'}, 
             status=status.HTTP_404_NOT_FOUND
         )
