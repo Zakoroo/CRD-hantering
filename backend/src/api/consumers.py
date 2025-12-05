@@ -20,12 +20,13 @@ class ProductConsumer(AsyncWebsocketConsumer):
 
     async def receive(self, text_data=None, bytes_data=None):
         """
-        Om frontend vill skicka något till backend via WS (valfritt).
+        Om frontend vill skicka något till backend via WS (används bara för testning).
         Vi kan bara echoa eller ignorera.
         """
         if text_data is None:
             return
 
+        print("WS RECEIVED IN BACKEND:", text_data)
         data = json.loads(text_data)
 
         # Exempel: skicka vidare till alla i gruppen

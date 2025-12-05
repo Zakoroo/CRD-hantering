@@ -64,8 +64,10 @@ def create_product(request):
     """Create a new product"""
     serializer = ProductSerializer(data=request.data)
     if serializer.is_valid():
-        serializer.save()
+        product = serializer.save()
 
+        print("PRODUCT CREATED IN DB:", product.id, product.name)
+        
         # WS-event: product created
         _broadcast_product_event("created", serializer.data)
 
