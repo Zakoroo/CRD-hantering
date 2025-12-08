@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Tag(models.Model):
     name = models.CharField(max_length=255, unique=True)
     color = models.CharField(max_length=7)
@@ -27,7 +28,7 @@ class Architecture(models.Model):
 class Document(models.Model):
     name = models.CharField(max_length=255, unique=True)
     data = models.FileField(upload_to='documents/')
-    
+
 
 class Priority(models.Model):
     name = models.CharField(max_length=255, unique=True)  # must, should, could
