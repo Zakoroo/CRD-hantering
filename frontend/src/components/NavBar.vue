@@ -6,9 +6,13 @@ import Button from 'primevue/button';
 
 <!-- HTML/markup -->
 <template>
-    <header class="bg-white border-b border-gray-200 px-6 py-2 flex items-center justify-between gap-4">
-        <div class="flex-1">
+    <header class="bg-white border-b border-gray-200 px-6 py-2 flex items-center gap-6">
+        <div class="flex-shrink-0">
             <h1 class="text-gray-900 text-xl font-bold m-0">CRD Management</h1>
+        </div>
+
+        <div class="flex-shrink-0">
+            <Button label="Requirement +" class="add-requirement-btn" />
         </div>
 
         <div class="flex-1 flex justify-center">
@@ -18,7 +22,7 @@ import Button from 'primevue/button';
             </div>
         </div>
 
-        <div class="flex-1 flex justify-end">
+        <div class="flex-shrink-0">
             <div class="flex items-center gap-2 button-group">
                 <Button icon="pi pi-th" text aria-label="Grid view" />
                 <Button icon="pi pi-table" text aria-label="Table view" />
@@ -32,7 +36,6 @@ import Button from 'primevue/button';
 
 <!-- CSS -->
 <style scoped>
-/* Header ensures full width regardless of parent */
 header {
   width: 100%;
   box-sizing: border-box;
@@ -61,7 +64,7 @@ header {
   border: 1.5px solid #d1d5db !important;
   background-color: white !important;
   transition: all 0.2s ease;
-  border-radius: 0.375rem !important;
+  border-radius: 1rem !important;
 }
 
 .button-group :deep(.p-button:hover) {
@@ -73,5 +76,31 @@ header {
 .button-group :deep(.p-button .p-button-icon) {
   font-size: 1rem;
   color: #374151;
+}
+
+</style>
+
+<style>
+/* Global styles for requirement button - unscoped to override PrimeVue */
+.add-requirement-btn.p-button {
+  background: #10b981 !important;
+  border: none !important;
+  padding: 0.5rem 1rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  color: white !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.2s ease !important;
+  height: 2rem !important;
+}
+
+.add-requirement-btn.p-button:hover {
+  background: #059669 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+.add-requirement-btn.p-button:active {
+  background: #047857 !important;
 }
 </style>
