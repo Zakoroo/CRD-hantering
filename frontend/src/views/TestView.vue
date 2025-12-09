@@ -10,13 +10,6 @@
       Create product
     </button>
 
-    <button class="btn2" @click="connectWS">
-      Connect WS
-    </button>
-
-    <button class="btn3" @click="disconnectWS">
-      Disconnect WS
-    </button>
   </div>
 </template>
 
@@ -32,7 +25,8 @@ const inputMessage = ref("")
 // WEBSOCKET HANDLING
 //
 function connectWS() {
-  socket = new WebSocket("ws://127.0.0.1:8000/ws/products/")
+  const host = window.location.hostname
+  socket = new WebSocket(`ws://${host}:8000/ws/products/`)
 
   socket.onopen = () => {
     messages.value.push("WS connected!")
@@ -72,6 +66,10 @@ async function createProduct(name) {
     messages.value.push("HTTP error: " + err.message)
   }
 }
+
+onMounted(() => {
+  connectWS()
+})
 
 onUnmounted(() => {
   if (socket) socket.close()

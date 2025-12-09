@@ -26,7 +26,16 @@ SECRET_KEY = 'django-insecure-4&w&+-iqpp1qa2a%jgezw3ry*2%03*2%7zpd0^%me+n$rvnn!y
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
+
+#Detta är mer säkert men har använt "*" för utvecklingsyfte
+'''
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "192.168.0.15",
+]
+'''
 
 
 # Application definition
@@ -140,3 +149,12 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+#Detta är mer säkert men har använt CORS_ALLOW_ALL_ORIGINS = True för utvecklingsyfte
+''' 
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://192.168.0.15:5173",
+]
+'''
