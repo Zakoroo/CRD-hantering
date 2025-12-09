@@ -6,7 +6,7 @@
 
     <input v-model="inputMessage" placeholder="Product name" />
 
-    <button class="btn1" @click="createProduct(inputMessage)">
+    <button class="btn1" @click="createProduct(inputMessage.toLowerCase())">
       Create product
     </button>
 
@@ -55,6 +55,8 @@ function disconnectWS() {
 //
 // TEST HTTP REQUEST – CREATE PRODUCT
 //
+
+
 async function createProduct(name) {
   try {
     const res = await api.post("/products/create/", {

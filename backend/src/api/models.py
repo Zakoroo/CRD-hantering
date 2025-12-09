@@ -19,6 +19,7 @@ class Product(models.Model):
 class Architecture(models.Model):
     name = models.CharField(max_length=255, unique=True)
     deleted = models.BooleanField(default=False)
+    #Text field here?
 
     def __str__(self):
         return self.name

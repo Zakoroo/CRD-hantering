@@ -59,6 +59,7 @@ def get_product_by_id(request, product_id):
         )
 
 
+
 @api_view(['POST'])
 def create_product(request):
     """Create a new product"""

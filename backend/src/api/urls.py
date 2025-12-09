@@ -1,6 +1,6 @@
 from django.urls import path
 
-from api.views import index, tag_views, product_views
+from api.views import index, tag_views, product_views, producttag_views, architecture_views
 
 urlpatterns = [
     path('', index.get_index, name='index'),
@@ -20,4 +20,21 @@ urlpatterns = [
     path('products/<int:product_id>/update/', product_views.update_product, name='update_product'),
     path('products/<int:product_id>/delete/', product_views.delete_product, name='delete_product'),
     path('products/<int:product_id>/undelete/', product_views.undelete_product, name='undelete_product'),
+
+    # PRODUCT TAGS
+    path('producttags/', producttag_views.get_producttags, name='get_producttags'),
+    path('producttags/<int:product_id>/<int:tag_id>/', producttag_views.get_producttag_by_id, name='get_producttags_by_id'),
+    path('producttags/create/', producttag_views.create_producttag, name='create_producttag'),
+    path('producttags/update/<int:product_id>/<int:tag_id>/', producttag_views.update_producttag, name='update_producttag'),
+
+    # ARCHITECTURE
+    path('architecture/', architecture_views.get_architectures, name='get_architectures'),
+    path('architecture/<int:architecture_id>/', architecture_views.get_architecture_by_id, name='get_architecture_by_id'),
+    path('architecture/create', architecture_views.create_architecture, name='get_architectures'),
+    path('architecture/<int:architecture_id>/update/', architecture_views.update_architecture, name='update_architecture'),
+    path('architecture/<int:architecture_id>/delete/', architecture_views.delete_architecture, name='delete_architecture'),
+    path('architecture/<int:architecture_id>/patch/', architecture_views.undelete_architecture, name='undelete_architecture'),
+
+    
+
 ]
