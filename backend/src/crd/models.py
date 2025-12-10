@@ -1,28 +1,28 @@
 from django.db import models
 
+
 class Tag(models.Model):
     name = models.CharField(max_length=255, unique=True)
     color = models.CharField(max_length=7)
-    deleted = models.BooleanField(default=False)
     
     def __str__(self):
         return self.name
 
+
 class Product(models.Model):
     name = models.CharField(max_length=255, unique=True)
-    deleted = models.BooleanField(default=False)
-
+    description = models.TextField(null=True, blank=True)
     def __str__(self):
         return self.name
 
 
 class Architecture(models.Model):
     name = models.CharField(max_length=255, unique=True)
-    deleted = models.BooleanField(default=False)
-    #Text field here?
+    description = models.TextField(null=True, blank=True)
 
     def __str__(self):
         return self.name
+
 
 class Document(models.Model):
     name = models.CharField(max_length=255, unique=True)
@@ -38,7 +38,6 @@ class Priority(models.Model):
 
 class Requirement(models.Model):
     name = models.CharField(max_length=255, unique=True)
-    deleted = models.BooleanField(default=False)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
 
     def __str__(self):
@@ -46,14 +45,14 @@ class Requirement(models.Model):
 
 
 class RequirementPriority(models.Model):
-    
     requirement = models.ForeignKey(Requirement, on_delete=models.CASCADE)
     priority = models.ForeignKey(Priority, on_delete=models.CASCADE)
-    description = models.CharField(max_length=255)
+    description = models.TextField(null=True, blank=True)
     architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE, null=True, blank=True)
     
     class Meta:
         unique_together = ('requirement', 'priority')
+
 
 class RequirementPriorityTag(models.Model):
     tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
@@ -78,7 +77,7 @@ class Productdocument(models.Model):
     class Meta:
         unique_together = ('product', 'document')
 
-    
+
 # Architecture related stuff
 class ArchitectureTag(models.Model):
     architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)

@@ -41,23 +41,33 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
+    # must come first
+    'daphne',
+
+    # local apps
+    'crd',
+
+    # third parties
+    'channels',
+    'rest_framework',
+    'corsheaders',
+
+    # default apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
-    'channels', #<-- ADDED THIS
-    'api',
-    'main',
-    'corsheaders',
 ]
 
 MIDDLEWARE = [
+    # for cors security
+    'corsheaders.middleware.CorsMiddleware',
+
+    # default middleware
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -82,10 +92,10 @@ TEMPLATES = [
     },
 ]
 
-ASGI_APPLICATION = 'main.asgi.application'   #<-- ADDED THIS
+ASGI_APPLICATION = 'main.asgi.application' # must be defined for WebSockets
 WSGI_APPLICATION = 'main.wsgi.application'
 
-#ADDED THIS
+# must be defined for webSockets
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels.layers.InMemoryChannelLayer",
@@ -131,7 +141,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'CET'
 
 USE_I18N = True
 
@@ -148,9 +158,10 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# SECURITY WARNING: only allow trusted web-servers to access website
 CORS_ALLOW_ALL_ORIGINS = True
 
-#Detta är mer säkert men har använt CORS_ALLOW_ALL_ORIGINS = True för utvecklingsyfte
+#This is more secure but have used CORS_ALLOW_ALL_ORIGINS = True for development perposes
 ''' 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
