@@ -25,9 +25,9 @@ urlpatterns = [
     path('producttags/', producttag_views.get_producttags, name='get_producttags'),
     path('producttags/<int:product_id>/<int:tag_id>/', producttag_views.get_producttag_by_id, name='get_producttags_by_id'),
     path('producttags/create/', producttag_views.create_producttag, name='create_producttag'),
-    path('producttags/update/<int:product_id>/<int:tag_id>/', producttag_views.update_producttag, name='update_producttag'),
+    path('producttags/<int:product_id>/<int:tag_id>/update/', producttag_views.update_producttag, name='update_producttag'),
 
-    # ARCHITECTURE
+    # ARCHITECTURES
     path('architecture/', architecture_views.get_architectures, name='get_architectures'),
     path('architecture/<int:architecture_id>/', architecture_views.get_architecture_by_id, name='get_architecture_by_id'),
     path('architecture/create', architecture_views.create_architecture, name='get_architectures'),
@@ -35,6 +35,7 @@ urlpatterns = [
     path('architecture/<int:architecture_id>/delete/', architecture_views.delete_architecture, name='delete_architecture'),
     path('architecture/<int:architecture_id>/patch/', architecture_views.undelete_architecture, name='undelete_architecture'),
 
-    
-
 ]
+
+
+

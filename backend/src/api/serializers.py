@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Tag, Product, ProductTag, Architecture
+from .models import Tag, Product, ProductTag, Architecture, Document
 
 '''
 TEMPLATE FOR CRUD SERIALIZER
@@ -29,3 +29,8 @@ class ArchitectureSerializer(serializers.ModelSerializer):
     class Meta:
         model = Architecture
         fields = '__all__'
+
+class DocumentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Document
+        field = '__all__'

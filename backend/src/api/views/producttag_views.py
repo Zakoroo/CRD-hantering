@@ -30,10 +30,10 @@ def _broadcast_product_event(event, payload):
     async_to_sync(channel_layer.group_send)(
         "producttags",
         {
-            "type": "productstags.message",
+            "type": "productstag_event",
             "data": {
                 "event": event,
-                "model": "producttags",
+                "model": "producttag",
                 "payload": payload,
             },
         }

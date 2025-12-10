@@ -94,3 +94,4 @@ class ArchitectureDocument(models.Model):
 
     class Meta:
         unique_together = ("architecture","document")
+

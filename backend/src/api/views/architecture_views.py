@@ -25,10 +25,10 @@ def _broadcast_product_event(event, payload):
     async_to_sync(channel_layer.group_send)(
         "architectures",
         {
-            "type": "architectures.message",
+            "type": "architecture_event",
             "data": {
                 "event": event,
-                "model": "architectures",
+                "model": "architecture",
                 "payload": payload,
             },
         }
