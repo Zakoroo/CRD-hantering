@@ -40,13 +40,13 @@ onMounted(() => {
 <template>
   
     <div class="border border-gray-200 bg-gray-50 text-xs font-semibold text-center">
-      <div class="py-2 border-r border-gray-200">PRODUCTS</div>
+      <div class="py-2 border-r border-gray-200 text-gray-700">PRODUCTS</div>
     </div>
     <div class="h-full overflow-auto">
       <div
         v-for="product in sortedProducts"
         :key="product.id"
-        class="flex align-items-center border border-gray-200 bg-white px-3 py-2 text-xs shadow-sm hover:border-gray-400"
+        class="flex align-items-center border border-gray-200 bg-white px-3 py-2 text-xs shadow-sm hover:border-gray-400 text-gray-900"
       >
         <Checkbox
           :inputId="`prod_${product.id}`"
@@ -60,5 +60,5 @@ onMounted(() => {
         </label>
       </div>
     </div>
-  
+
 </template>
