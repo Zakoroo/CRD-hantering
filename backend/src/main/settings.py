@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+from channels.layers import InMemoryChannelLayer
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,22 +26,46 @@ SECRET_KEY = 'django-insecure-4&w&+-iqpp1qa2a%jgezw3ry*2%03*2%7zpd0^%me+n$rvnn!y
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
+
+#Detta är mer säkert men har använt "*" för utvecklingsyfte
+'''
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "192.168.0.15",
+]
+'''
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    # must come first
+    'daphne',
+
+    # local apps
+    'crd',
+
+    # third parties
+    'channels',
+    'rest_framework',
+    'corsheaders',
+
+    # default apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'main'
 ]
 
 MIDDLEWARE = [
+    # for cors security
+    'corsheaders.middleware.CorsMiddleware',
+
+    # default middleware
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -67,16 +92,27 @@ TEMPLATES = [
     },
 ]
 
+ASGI_APPLICATION = 'main.asgi.application' # must be defined for WebSockets
 WSGI_APPLICATION = 'main.wsgi.application'
 
+# must be defined for webSockets
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    },
+}
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "crd_hantering",
+        "USER": "crd_hantering",
+        "PASSWORD": "crd_user_123456",
+        "HOST": "127.0.0.1",
+        "PORT": "5432",
     }
 }
 
@@ -105,7 +141,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'CET'
 
 USE_I18N = True
 
@@ -121,3 +157,15 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# SECURITY WARNING: only allow trusted web-servers to access website
+CORS_ALLOW_ALL_ORIGINS = True
+
+#This is more secure but have used CORS_ALLOW_ALL_ORIGINS = True for development perposes
+''' 
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://192.168.0.15:5173",
+]
+'''
