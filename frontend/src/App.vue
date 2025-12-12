@@ -1,9 +1,59 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import { ref } from "vue";
+import NavBar from './components/NavBar.vue'
+import ProductList from './components/ProductList.vue'
+import Tags from './components/Tags.vue'
+import RequirementBoard from './components/RequirementBoard.vue'
+
+// Test-data för requirements
+const requirements = ref([
+  {
+    id: 1,
+    title: "Exempel titel",
+    description: "En beskrivande text.",
+    importance: "MUST",
+  },
+  {
+    id: 2,
+    title: "Exempel titel",
+    description: "En beskrivande text",
+    importance: "SHOULD",
+  },
+  {
+    id: 3,
+    title: "Exempel titel",  
+    description: "En beskrivande text",
+    importance: "COULD",
+  },
+  {
+    id: 4,
+    title: "Exempel titel", 
+    description: "En beskrivande text",
+    importance: "ARCHITECTURE",
+  },
+  {
+    id: 5,
+    title: "Exempel titel",
+    description: "En beskrivande text.",
+    importance: "MUST",
+  },
+  {
+    id: 6,
+    title: "Exempel titel",
+    description: "En beskrivande text.",
+    importance: "MUST",
+  },
+  {
+    id: 7,
+    title: "Exempel titel",
+    description: "En beskrivande text.",
+    importance: "MUST",
+  },
+]);
 </script>
 
 <template>
+<<<<<<< HEAD
   <header>
     <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
 
@@ -17,68 +67,63 @@ import HelloWorld from './components/HelloWorld.vue'
   </header>
 
   <RouterView />
+=======
+  <div class="app-container">
+    <NavBar />
+    
+    <main class="content-container">
+      <aside class="sidebar">
+        <ProductList class="product" />
+        <Tags class="tags" />
+      </aside>
+      <RequirementBoard :requirements="requirements" class="board" />
+    </main>
+  </div>
+>>>>>>> origin/main
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+.app-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f9fafb;
+  overflow: hidden;
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+.content-container {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+  flex: 1;
 }
 
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
 
-nav a.router-link-exact-active {
-  color: var(--color-text);
+.product {
+  flex: 0 0 50%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+.tags {
+  flex: 0 0 50%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-  border: 0;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
+.board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
 </style>
