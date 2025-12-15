@@ -9,6 +9,7 @@ import PrimeVue from 'primevue/config'
 
 import App from './App.vue'
 import router from './router'
+//import { WebSocketService } from './services/websocket';
 
 const app = createApp(App)
 
@@ -23,6 +24,7 @@ app.use(PrimeVue, {
             cssLayer: false
         }
     }
- });
-
+})
+/* const wsUrl = `ws//${window.location.host}/ws/`;
+WebSocketService.connect(wsUrl) */
 app.mount('#app')

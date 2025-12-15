@@ -40,7 +40,7 @@ import { ref } from "vue";
 
 import NavBar from "../components/NavBar.vue";
 import ProductList from "../components/ProductList.vue";
-import Tags from "../components/Tags.vue";
+import Tags from "../components/TagsList.vue";
 import RequirementBoard from "../components/RequirementBoard.vue";
 import RequirementDetail from "../components/RequirementDetail.vue";
 import { useRequirementsStore } from "../stores/requirements";
