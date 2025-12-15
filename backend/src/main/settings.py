@@ -28,7 +28,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
-#Detta är mer säkert men har använt "*" för utvecklingsyfte
+#This is more secure but have used "*" for development purposes.
 '''
 ALLOWED_HOSTS = [
     "localhost",
