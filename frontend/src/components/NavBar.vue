@@ -2,6 +2,8 @@
 <script setup>
 import InputText from 'primevue/inputtext';
 import Button from 'primevue/button';
+
+const emit = defineEmits(["create-requirement"]);
 </script>
 
 <!-- HTML/markup -->
@@ -11,8 +13,11 @@ import Button from 'primevue/button';
             <h1 class="text-gray-900 text-xl font-bold m-0">CRD Management</h1>
         </div>
 
-        <div class="shrink-0">
-            <Button label="Requirement +" class="add-requirement-btn" />
+        <div class="flex-shrink-0">
+            <Button label="Requirement +" 
+                    class="add-requirement-btn"
+                    @click="emit('create-requirement')"
+            />
         </div>
 
         <div class="flex-1 flex justify-center">
