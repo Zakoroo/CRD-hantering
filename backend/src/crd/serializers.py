@@ -1,23 +1,6 @@
 from rest_framework import serializers
+from .models import *
 
-# Import all models
-from .models import (
-    Document,
-    Product,
-    Architecture,
-    ArchitectureTag,
-    ArchitectureDocument,
-    Tag,
-    Priority,
-    Requirement,
-    RequirementPriority,
-    RequirementPriorityTag,
-    ProductTag,
-    Productdocument,
-)
-
-
-''' All serializers '''
 
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
@@ -75,7 +58,6 @@ class RequirementPriorityTagSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-
 class ProductTagSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductTag
@@ -86,7 +68,6 @@ class ProductdocumentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Productdocument
         fields = '__all__'
-
 
 
 class ArchitectureDocumentSerializer(serializers.ModelSerializer):

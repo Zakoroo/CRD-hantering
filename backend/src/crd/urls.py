@@ -1,21 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-
-# Import all viewsets
-from .views import (
-    DocumentViewSet,
-    ProductViewSet,
-    ArchitectureViewSet,
-    TagViewSet,
-    ArchitectureTagViewSet,
-    RequirementViewSet,
-    PriorityViewSet,
-    RequirementPriorityViewSet,
-    RequirementPriorityTagViewSet,
-    ProductTagViewSet,
-    ProductdocumentViewSet,
-    ArchitectureDocument,
-)
+from .views import *
 
 router = DefaultRouter()
 router.register(r'documents', DocumentViewSet, basename='document')

@@ -1,8 +1,8 @@
 from django.urls import path
-from modulars.realtime import ConsumerModular
+from Mixins.realtime import MainConsumer
 
 
 websocket_urlpatterns = [
-    # capture any channel that matches the regex pattern as model_name
-    path(r'^ws/(?P<model_name>\w+)/$', ConsumerModular.as_asgi()),
+    # Entry point for establishing ws connections
+    path(r'ws/gateway/', MainConsumer.as_asgi()),
 ]

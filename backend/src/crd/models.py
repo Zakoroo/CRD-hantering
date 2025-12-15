@@ -78,7 +78,6 @@ class Productdocument(models.Model):
         unique_together = ('product', 'document')
 
 
-# Architecture related stuff
 class ArchitectureTag(models.Model):
     architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tag, on_delete=models.CASCADE)

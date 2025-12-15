@@ -1,93 +1,63 @@
 from rest_framework import viewsets
 
-#Import all models
-from .models import (
-    Document,
-    Product,
-    Architecture,
-    ArchitectureTag,
-    ArchitectureDocument,
-    Tag,
-    Priority,
-    Requirement,
-    RequirementPriority,
-    RequirementPriorityTag,
-    ProductTag,
-    Productdocument,
-)
+from .models import *
+from .serializers import *
+from Mixins.realtime import RealtimeViewMixin
 
-#Import all serializers
-from .serializers import (
-    DocumentSerializer,
-    ProductSerializer,
-    ArchitectureSerializer,
-    ArchitectureTagSerializer,
-    RequirementSerializer,
-    PrioritySerializer,
-    RequirementPrioritySerializer,
-    RequirementPriorityTagSerializer,
-    ProductTagSerializer,
-    ArchitectureDocumentSerializer,
-    ProductdocumentSerializer
-) 
 
-from modulars.realtime import ViewModular
-
-''' Alla views '''
-
-class DocumentViewSet(ViewModular, viewsets.ModelViewSet):
+class DocumentViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Document.objects.all()
     serializer_class = DocumentSerializer
 
 
-class ProductViewSet(ViewModular, viewsets.ModelViewSet):
+class ProductViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
 
 
-class ArchitectureViewSet(ViewModular, viewsets.ModelViewSet):
+class ArchitectureViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Architecture.objects.all()
     serializer_class = ArchitectureSerializer
 
 
-class TagViewSet(ViewModular, viewsets.ModelViewSet):
+class TagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Tag.objects.all()
-    serializer_class = Tag
+    serializer_class = TagSerializer
 
 
-class ArchitectureTagViewSet(ViewModular, viewsets.ModelViewSet):
+class ArchitectureTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = ArchitectureTag.objects.all()
     serializer_class = ArchitectureTagSerializer
 
 
-class RequirementViewSet(ViewModular, viewsets.ModelViewSet):
+class RequirementViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Requirement.objects.all()
     serializer_class = RequirementSerializer
 
 
-class PriorityViewSet(ViewModular, viewsets.ModelViewSet):
+class PriorityViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Priority.objects.all()
     serializer_class = PrioritySerializer
 
 
-class RequirementPriorityViewSet(ViewModular, viewsets.ModelViewSet):
+class RequirementPriorityViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = RequirementPriority.objects.all()
     serializer_class = RequirementPrioritySerializer
 
-class RequirementPriorityTagViewSet(ViewModular, viewsets.ModelViewSet):
+class RequirementPriorityTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = RequirementPriorityTag.objects.all()
     serializer_class = RequirementPriorityTagSerializer
 
 
-class ProductTagViewSet(ViewModular, viewsets.ModelViewSet):
+class ProductTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = ProductTag.objects.all()
     serializer_class = ProductTagSerializer
 
-class ProductdocumentViewSet(ViewModular, viewsets.ModelViewSet):
+class ProductdocumentViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Productdocument.objects.all()
     serializer_class = ProductdocumentSerializer
 
 
-class ArchitectureDocument(ViewModular, viewsets.ModelViewSet):
+class ArchitectureDocument(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = ArchitectureDocument.objects.all()
     serializer_class = ArchitectureDocumentSerializer
