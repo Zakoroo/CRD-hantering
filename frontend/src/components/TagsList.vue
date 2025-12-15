@@ -42,7 +42,7 @@ const addTag = () => {
 }
 
 // Välj en tag från förslag
-const selectSuggestion = (tag) => {
+const selectSuggestion = () => {
   newTagLabel.value = ''
   showInput.value = false
 }
@@ -159,7 +159,9 @@ const getTagColors = (colorName) => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: #f3f4f6;
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+  border-color: var(--color-gray-200);
   overflow: hidden;
 }
 
@@ -168,11 +170,13 @@ const getTagColors = (colorName) => {
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  border-top: 1px solid #d1d5db;
-  border-bottom: 1px solid #d1d5db;
-  background-color: #e5e7eb;
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+  border-bottom-width: 2px;
+  border-color: var(--color-gray-200);
+  background-color: var(--color-gray-50);
   flex-shrink: 0;
-  height: 44px;
+  height: 34px;
 }
 
 .tags-title-button {
@@ -200,10 +204,9 @@ const getTagColors = (colorName) => {
 }
 
 .tags-title-button span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  line-height: 1;
+  padding-left: 4px;
 }
 
 .tags-content {
@@ -270,6 +273,7 @@ const getTagColors = (colorName) => {
   flex: 1;
   min-width: 0;
   height: 26px;
+  width: 20px;
   line-height: 1.2;
 }
 

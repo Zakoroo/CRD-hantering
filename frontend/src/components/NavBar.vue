@@ -7,11 +7,11 @@ import Button from 'primevue/button';
 <!-- HTML/markup -->
 <template>
     <header class="bg-white border-b border-gray-200 px-6 py-2 flex items-center gap-6">
-        <div class="flex-shrink-0">
+        <div class="shrink-0">
             <h1 class="text-gray-900 text-xl font-bold m-0">CRD Management</h1>
         </div>
 
-        <div class="flex-shrink-0">
+        <div class="shrink-0">
             <Button label="Requirement +" class="add-requirement-btn" />
         </div>
 
@@ -22,7 +22,7 @@ import Button from 'primevue/button';
             </div>
         </div>
 
-        <div class="flex-shrink-0">
+        <div class="shrink-0">
             <div class="flex items-center gap-2 button-group">
                 <Button icon="pi pi-th" text aria-label="Grid view" />
                 <Button icon="pi pi-table" text aria-label="Table view" />
