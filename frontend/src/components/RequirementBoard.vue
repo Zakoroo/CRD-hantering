@@ -97,7 +97,7 @@ import { useProductStore } from "../stores/product";
 const requirementsStore = useRequirementsStore();
 const productStore = useProductStore();
 
-const emit = defineEmits(["select-requirement", "create-architecture"]);
+//const emit = defineEmits(["select-requirement", "create-architecture"]);
 
 
 const selectedProductIds = computed(() => {
