@@ -13,7 +13,7 @@ router.register(r'priorityViews', PriorityViewSet, basename='priorityView')
 router.register(r'requirementprioritys', RequirementPriorityViewSet, basename='requirementpriority')
 router.register(r'requirementprioritytags', RequirementPriorityTagViewSet, basename='requirementprioritytag')
 router.register(r'producttags', ProductTagViewSet, basename='producttag')
-router.register(r'productdocuments', ProductdocumentViewSet, basename='productdocument')
+router.register(r'RequirementPriorityDocuments', RequirementPriorityDocumentViewSet, basename='RequirementPriorityDocument')
 router.register(r'architecturedocuments', ArchitectureDocument, basename='architecturedocument')
 
 urlpatterns = [

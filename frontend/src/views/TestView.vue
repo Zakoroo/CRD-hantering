@@ -14,8 +14,9 @@ const newTagName = ref('')
 const selectedProductForLink = ref(null)
 const selectedTagForLink = ref(null)
 
-const API_BASE = 'http://localhost:8000/api'
-const WS_URL = 'ws://localhost:8000/ws/gateway/'
+const server = window.location.hostname
+const API_BASE = `http://${server}:8000/api`
+const WS_URL = `ws://${server}:8000/ws/gateway/`
 
 // --- Computed ---
 const filteredProducts = computed(() => {

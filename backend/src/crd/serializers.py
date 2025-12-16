@@ -64,9 +64,9 @@ class ProductTagSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class ProductdocumentSerializer(serializers.ModelSerializer):
+class RequirementPriorityDocumentSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Productdocument
+        model = RequirementPriorityDocument
         fields = '__all__'
 
 

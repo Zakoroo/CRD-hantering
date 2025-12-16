@@ -1,5 +1,4 @@
 from rest_framework import viewsets
-
 from .models import *
 from .serializers import *
 from Mixins.realtime import RealtimeViewMixin
@@ -53,9 +52,9 @@ class ProductTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = ProductTag.objects.all()
     serializer_class = ProductTagSerializer
 
-class ProductdocumentViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = Productdocument.objects.all()
-    serializer_class = ProductdocumentSerializer
+class RequirementPriorityDocumentViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
+    queryset = RequirementPriorityDocument.objects.all()
+    serializer_class = RequirementPriorityDocumentSerializer
 
 
 class ArchitectureDocument(RealtimeViewMixin, viewsets.ModelViewSet):
