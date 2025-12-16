@@ -1,13 +1,13 @@
 <template>
   <div class="w-full h-screen flex flex-col bg-gray-100">
 
-    <NavBar @create-requirement="startCreateRequirement" />
+    <NavBar @create-requirement="startCreateRequirement" @select-requirement="openRequirementDetail"/>
 
     <div class="flex flex-1 overflow-hidden">
       
       <div class="w-[250px] border-r border-gray-300 flex flex-col overflow-hidden">
         
-        <div class="flex-1 min-h-0 overflow-y-auto">
+        <div class="flex-1 min-h-0 ">
           <ProductList @select-product="handleProductSelect" />
         </div>
 
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto">
+      <div class="flex-1">
         <RequirementBoard
           @select-requirement="openRequirementDetail"
           @create-architecture="startCreateArchitecture"
@@ -31,6 +31,7 @@
       :temporary-requirement="tempRequirement"
       @close="closeRequirementDetail"
       @created="finishCreateRequirement"
+      class=" relative -"
     />
   </div>
 </template>
@@ -40,7 +41,7 @@ import { ref } from "vue";
 
 import NavBar from "../components/NavBar.vue";
 import ProductList from "../components/ProductList.vue";
-import Tags from "../components/Tags.vue";
+import Tags from "../components/TagsList.vue";
 import RequirementBoard from "../components/RequirementBoard.vue";
 import RequirementDetail from "../components/RequirementDetail.vue";
 import { useRequirementsStore } from "../stores/requirements";

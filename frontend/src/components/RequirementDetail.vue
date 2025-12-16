@@ -1,9 +1,9 @@
 <template>
-  <div class="fixed inset-0 bg-black/20" @click="close"></div>
+  <div class="fixed inset-0 bg-black/20 z-3" @click="close"></div>
 
   <aside
     class="fixed top-0 right-0 h-full w-[500px] bg-white shadow-xl border border-gray-200
-           overflow-y-auto transition-transform duration-300"
+           overflow-y-auto transition-transform duration-300 z-3"
     :class="{ 'translate-x-0': open, 'translate-x-full': !open }"
     @click.stop
   >
