@@ -123,9 +123,9 @@ const handleRemoveTerm = (event) => {
 
 <!-- HTML/markup -->
 <template>
-  <header class="bg-white border-b border-gray-200 px-6 py-2 flex items-center gap-6">
+  <header class="bg-white border-b border-gray-200 px-6 py-1 flex items-center gap-6">
     <div class="shrink-0">
-      <h1 class="text-gray-900 text-xl font-bold m-0">CRD Management</h1>
+      <h1 class="text-gray-900 text-lg font-bold m-0">CRD Management</h1>
     </div>
 
     <div class="shrink-0">
@@ -135,7 +135,7 @@ const handleRemoveTerm = (event) => {
         @click="emit('create-requirement')"
       />
     </div>
-    <div id="source-div" class="flex flex-wrap items-center pl-2 border w-full rounded-lg border-gray-300
+    <div id="source-div" class="flex flex-wrap items-center pl-2 border flex-1 max-w-4xl rounded-lg border-gray-400
            focus-within:border-gray-500 focus-within:ring-2 focus-within:ring-gray-200">
       <i class="pi pi-search text-gray-500 absolute "></i>
       <div class="ml-4 flex flex-row items-center w-full">
@@ -179,25 +179,14 @@ const handleRemoveTerm = (event) => {
       </AutoComplete>
       </div>
     </div>
-
-    <div class="shrink-0">
-      <div class="flex items-center gap-2 button-group">
-        <Button icon="pi pi-th" text aria-label="Grid view" />
-        <Button icon="pi pi-table" text aria-label="Table view" />
-        <Button icon="pi pi-stop" text aria-label="Square view" />
-        <Button icon="pi pi-trash" text aria-label="Delete" />
-      </div>
-    </div>
   </header>
 </template>
 
 <!-- CSS -->
 <style scoped>
 deep .p-autocomplete-list-container {
-    /* CRITICAL: Overrides the inline style */
     height: 100% !important; 
     
-    /* Ensure no scrollbar appears internally */
     overflow-y: visible !important;
 }
 
@@ -206,30 +195,9 @@ header {
   box-sizing: border-box;
 }
 
-.button-group :deep(.p-button) {
-  padding: 0.5rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1.5px solid #d1d5db !important;
-  background-color: white !important;
-  transition: all 0.2s ease;
-  border-radius: 1rem !important;
-}
-
-.button-group :deep(.p-button:hover) {
-  background-color: #f3f4f6 !important;
-  border-color: #9ca3af !important;
-  transform: translateY(-1px);
-}
-
-.button-group :deep(.p-button .p-button-icon) {
-  font-size: 1rem;
-  color: #374151;
-}
 </style>
 
 <style>
-/* Global styles for requirement button - unscoped to override PrimeVue */
 .add-requirement-btn.p-button {
   background: #10b981 !important;
   border: none !important;

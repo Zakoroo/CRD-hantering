@@ -9,7 +9,6 @@ localStorage.removeItem("allKnownTags");
 
 
 export const useTagsStore = defineStore('tags', () => {
-  // Tillgängliga färger för tags
   const colors = [
     { name: 'red', bg: '#ef4444', text: '#ffffff' },
     { name: 'orange', bg: '#f97316', text: '#ffffff' },
@@ -30,8 +29,6 @@ export const useTagsStore = defineStore('tags', () => {
     { name: 'rose', bg: '#f43f5e', text: '#ffffff' },
   ]
 
-  //ERSÄTTER defaultTags MED dummyTags
-  const defaultTags = dummyTags
 
   // Ladda från localStorage eller använd dummyTags
   const loadFromStorage = (key, defaultValue) => {
@@ -44,16 +41,34 @@ export const useTagsStore = defineStore('tags', () => {
     }
   }
 
-
-  const tags = ref(loadFromStorage('tags', defaultTags))
-
-  const allKnownTags = ref(loadFromStorage('allKnownTags', defaultTags))
+  const tags = ref(loadFromStorage('tags', dummyTags))
+  const allKnownTags = ref(loadFromStorage('allKnownTags', dummyTags))
 
   const allTags = computed(() => tags.value)
 
   const getTagColors = (colorName) => {
     const color = colors.find(c => c.name === colorName)
-    return color || colors[0]
+    if (color) return color
+
+    if (colorName && colorName.startsWith('#')) {
+      const brightness = getBrightness(colorName)
+      return {
+        name: colorName,
+        bg: colorName,
+        text: brightness > 128 ? '#000000' : '#ffffff'
+      }
+    }
+
+    return colors[0]
+  }
+
+  const getBrightness = (hex) => {
+    const color = hex.replace('#', '')
+    const r = parseInt(color.substr(0, 2), 16)
+    const g = parseInt(color.substr(2, 2), 16)
+    const b = parseInt(color.substr(4, 2), 16)
+    
+    return (r * 299 + g * 587 + b * 114) / 1000
   }
 
   const searchTags = (query) => {
