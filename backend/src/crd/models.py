@@ -37,7 +37,6 @@ class Priority(models.Model):
 
 
 class Requirement(models.Model):
-    name = models.CharField(max_length=255, unique=True)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
 
     def __str__(self):
@@ -47,6 +46,7 @@ class Requirement(models.Model):
 class RequirementPriority(models.Model):
     requirement = models.ForeignKey(Requirement, on_delete=models.CASCADE)
     priority = models.ForeignKey(Priority, on_delete=models.CASCADE)
+    title = models.CharField(max_length=255, default='untitled')
     description = models.TextField(null=True, blank=True)
     architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE, null=True, blank=True)
     
@@ -70,15 +70,14 @@ class ProductTag(models.Model):
         unique_together = ('product', 'tag')
 
 
-class Productdocument(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+class RequirementPriorityDocument(models.Model):
+    requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ('product', 'document')
+        unique_together = ('requirementPriority', 'document')
 
 
-# Architecture related stuff
 class ArchitectureTag(models.Model):
     architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
@@ -93,4 +92,3 @@ class ArchitectureDocument(models.Model):
 
     class Meta:
         unique_together = ("architecture","document")
-

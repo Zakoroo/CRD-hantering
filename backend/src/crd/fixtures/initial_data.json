@@ -1,0 +1,303 @@
+[
+  {
+    "model": "crd.tag",
+    "pk": 1,
+    "fields": {
+      "name": "Safety/Hazmat",
+      "color": "#FF5733"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 2,
+    "fields": {
+      "name": "Power/Battery Life",
+      "color": "#33FF57"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 3,
+    "fields": {
+      "name": "Regulatory (FCC/CE)",
+      "color": "#3357FF"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 4,
+    "fields": {
+      "name": "Ergonomics/Industrial Design",
+      "color": "#FF33A1"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 5,
+    "fields": {
+      "name": "Supply Chain/Sourcing",
+      "color": "#33FFF6"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 6,
+    "fields": {
+      "name": "Manufacturing Tolerance",
+      "color": "#FF8C00"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 7,
+    "fields": {
+      "name": "Mechanical Engineering",
+      "color": "#8A2BE2"
+    }
+  },
+  {
+    "model": "crd.tag",
+    "pk": 8,
+    "fields": {
+      "name": "Firmware",
+      "color": "#00CED1"
+    }
+  },
+  {
+    "model": "crd.product",
+    "pk": 1,
+    "fields": {
+      "name": "ProSight Camera V2",
+      "description": "High-end digital camera body with interchangeable lenses."
+    }
+  },
+  {
+    "model": "crd.product",
+    "pk": 2,
+    "fields": {
+      "name": "Smart-Watch Explorer",
+      "description": "Wearable device focusing on outdoor tracking and long battery life."
+    }
+  },
+  {
+    "model": "crd.product",
+    "pk": 3,
+    "fields": {
+      "name": "Modular Drone Kit",
+      "description": null
+    }
+  },
+  {
+    "model": "crd.product",
+    "pk": 4,
+    "fields": {
+      "name": "Telematics Unit (Automotive)",
+      "description": "Embedded unit for vehicle diagnostics and connectivity."
+    }
+  },
+  {
+    "model": "crd.architecture",
+    "pk": 1,
+    "fields": {
+      "name": "High-Speed Bus (I2C/SPI)",
+      "description": "Standardized communication protocol for internal components and sensors."
+    }
+  },
+  {
+    "model": "crd.architecture",
+    "pk": 2,
+    "fields": {
+      "name": "IoT Mesh Network (Zigbee)",
+      "description": "Utilizing a low-power, self-healing mesh network for device communication."
+    }
+  },
+  {
+    "model": "crd.architecture",
+    "pk": 3,
+    "fields": {
+      "name": "Legacy Wired Schematic",
+      "description": null
+    }
+  },
+  {
+    "model": "crd.architecture",
+    "pk": 4,
+    "fields": {
+      "name": "Battery Management System (BMS)",
+      "description": "Dedicated architecture for charging, protection, and monitoring of Li-ion cells."
+    }
+  },
+  {
+    "model": "crd.document",
+    "pk": 1,
+    "fields": {
+      "name": "RoHS Hazardous Materials Declaration",
+      "data": "documents/rohs_declaration.pdf"
+    }
+  },
+  {
+    "model": "crd.document",
+    "pk": 2,
+    "fields": {
+      "name": "FCC Certification Test Report",
+      "data": "documents/fcc_report.docx"
+    }
+  },
+  {
+    "model": "crd.document",
+    "pk": 3,
+    "fields": {
+      "name": "CAD Renderings - Grip Design",
+      "data": "documents/grip_cad.zip"
+    }
+  },
+  {
+    "model": "crd.document",
+    "pk": 4,
+    "fields": {
+      "name": "Assembly Line Instructions V1.2",
+      "data": "documents/assembly_v1_2.pdf"
+    }
+  },
+  {
+    "model": "crd.document",
+    "pk": 5,
+    "fields": {
+      "name": "Thermal Stress Test Log Q2",
+      "data": "documents/thermal_log.xlsx"
+    }
+  },
+  {
+    "model": "crd.priority",
+    "pk": 1,
+    "fields": { "name": "Must" }
+  },
+  {
+    "model": "crd.priority",
+    "pk": 2,
+    "fields": { "name": "Should" }
+  },
+  {
+    "model": "crd.priority",
+    "pk": 3,
+    "fields": { "name": "Could" }
+  },
+  {
+    "model": "crd.requirement",
+    "pk": 1,
+    "fields": { "product": 1, "name": "Shutter Mechanism" }
+  },
+  {
+    "model": "crd.requirement",
+    "pk": 2,
+    "fields": { "product": 1, "name": "Exposure Metering" }
+  },
+  {
+    "model": "crd.requirement",
+    "pk": 3,
+    "fields": { "product": 2, "name": "Water Resistance (IP Rating)" }
+  },
+  {
+    "model": "crd.requirement",
+    "pk": 4,
+    "fields": { "product": 3, "name": "Propulsion System" }
+  },
+  {
+    "model": "crd.requirement",
+    "pk": 5,
+    "fields": { "product": 4, "name": "CAN Bus Integration" }
+  },
+  {
+    "model": "crd.requirement",
+    "pk": 6,
+    "fields": { "product": 2, "name": "Wireless Charging" }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 1,
+    "fields": {
+      "requirement": 1,
+      "priority": 1,
+      "title": "500,000 actuation lifespan",
+      "description": "Must guarantee the shutter mechanism operates reliably for at least half a million cycles. Requires material stress testing.",
+      "architecture": 3
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 2,
+    "fields": {
+      "requirement": 1,
+      "priority": 2,
+      "title": "Silent shutter mode",
+      "description": "Should incorporate a dampened spring or electronic shutter option to minimize audible noise.",
+      "architecture": 1
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 3,
+    "fields": {
+      "requirement": 3,
+      "priority": 1,
+      "title": "Achieve IP68 rating",
+      "description": "The watch enclosure must be fully sealed against dust and immersion up to 1.5m for 30 minutes.",
+      "architecture": null
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 4,
+    "fields": {
+      "requirement": 4,
+      "priority": 3,
+      "title": "Foldable propeller design",
+      "description": "Could explore a lightweight, folding propeller mechanism to improve portability.",
+      "architecture": null
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 5,
+    "fields": {
+      "requirement": 2,
+      "priority": 1,
+      "title": "Exposure variance below 0.1 EV",
+      "description": "Must maintain metering accuracy within 0.1 Exposure Value (EV) across all lighting conditions. Refer to Thermal Stress Log.",
+      "architecture": 1
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 6,
+    "fields": {
+      "requirement": 5,
+      "priority": 2,
+      "title": "Transmit vehicle speed data via CAN",
+      "description": "Should interface with the vehicle's High-Speed CAN bus to securely retrieve real-time speed data.",
+      "architecture": 1
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 7,
+    "fields": {
+      "requirement": 6,
+      "priority": 1,
+      "title": "Peak efficiency of 80% for charging coil",
+      "description": "Must ensure the wireless charging coil assembly achieves at least 80% power transfer efficiency.",
+      "architecture": 4
+    }
+  },
+  {
+    "model": "crd.requirementpriority",
+    "pk": 8,
+    "fields": {
+      "requirement": 6,
+      "priority": 3,
+      "title": "Ambient temperature display on charge status",
+      "description": null,
+      "architecture": 4
+    }
+  }
+]

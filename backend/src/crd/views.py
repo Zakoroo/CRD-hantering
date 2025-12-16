@@ -13,7 +13,6 @@ from .models import (
     RequirementPriority,
     RequirementPriorityTag,
     ProductTag,
-    Productdocument,
 )
 
 #Import all serializers
@@ -28,7 +27,6 @@ from .serializers import (
     RequirementPriorityTagSerializer,
     ProductTagSerializer,
     ArchitectureDocumentSerializer,
-    ProductdocumentSerializer
 ) 
 
 from modulars.realtime import ViewModular
@@ -83,11 +81,18 @@ class ProductTagViewSet(ViewModular, viewsets.ModelViewSet):
     queryset = ProductTag.objects.all()
     serializer_class = ProductTagSerializer
 
-class ProductdocumentViewSet(ViewModular, viewsets.ModelViewSet):
-    queryset = Productdocument.objects.all()
-    serializer_class = ProductdocumentSerializer
-
 
 class ArchitectureDocument(ViewModular, viewsets.ModelViewSet):
     queryset = ArchitectureDocument.objects.all()
     serializer_class = ArchitectureDocumentSerializer
+
+
+"""
+docker exec -it crd-hantering-backend-1 uv run python /app/src/manage.py shell
+
+from django.contrib.auth.models import User
+
+# Make super user
+User.objects.create_superuser('admin', 'admin@example.com', 'password123')
+
+"""

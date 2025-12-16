@@ -13,7 +13,6 @@ from .models import (
     RequirementPriority,
     RequirementPriorityTag,
     ProductTag,
-    Productdocument,
 )
 
 # Register your models here.
@@ -28,4 +27,3 @@ admin.site.register(Requirement)
 admin.site.register(RequirementPriority)
 admin.site.register(RequirementPriorityTag)
 admin.site.register(ProductTag)
-admin.site.register(Productdocument)

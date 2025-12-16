@@ -13,7 +13,6 @@ from .models import (
     RequirementPriority,
     RequirementPriorityTag,
     ProductTag,
-    Productdocument,
 )
 
 
@@ -79,12 +78,6 @@ class RequirementPriorityTagSerializer(serializers.ModelSerializer):
 class ProductTagSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductTag
-        fields = '__all__'
-
-
-class ProductdocumentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Productdocument
         fields = '__all__'
 
 
