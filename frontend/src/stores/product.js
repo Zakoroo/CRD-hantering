@@ -1,10 +1,12 @@
 import { defineStore } from "pinia";
+import { dummyProducts } from "../data/dummyData";
 
-export const useProductStore = defineStore( 'productFilter', {
-    state: () => ({
-        products: [],
-        selectedProductIds: [],
-    }),
+export const useProductStore = defineStore("productStore", {
+  state: () => ({
+    products: dummyProducts,
+    selectedProductIds: [],
+  }),
+
     actions: {
         setProducts(products){
             this.products = products
@@ -32,8 +34,9 @@ export const useProductStore = defineStore( 'productFilter', {
             }));
         },
         
-        getSelectedProducts: (state, getters) => {
-            return getters.getProductsWithStatus.filter(p => p.checked);
+        getSelectedProducts() {
+        return this.getProductsWithStatus.filter(p => p.checked);
         }
+
     }
 })
