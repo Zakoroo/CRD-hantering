@@ -1,7 +1,7 @@
 <template>
   <div class="w-full h-screen flex flex-col bg-gray-100">
 
-    <NavBar @create-requirement="startCreateRequirement" />
+    <NavBar @create-requirement="startCreateRequirement" @select-requirement="openRequirementDetail"/>
 
     <div class="flex flex-1 overflow-hidden">
       
@@ -31,6 +31,7 @@
       :temporary-requirement="tempRequirement"
       @close="closeRequirementDetail"
       @created="finishCreateRequirement"
+      class=" relative -"
     />
   </div>
 </template>

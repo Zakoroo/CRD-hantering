@@ -1,7 +1,7 @@
 <template>
   <div
     class="grid grid-cols-4 border-b border-gray-200 bg-gray-50
-           text-xs font-semibold text-center"
+           text-xs font-semibold text-center relative z-2 shadow-lg shadow-gray-300"
   >
     <div class="py-2 border-r border-gray-200">MUST</div>
     <div class="py-2 border-r border-gray-200">SHOULD</div>

@@ -71,7 +71,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="pl-4 gap-2 flex border border-gray-200 bg-gray-50 text-xs font-semibold text-center">
+  <div class="pl-4 gap-2 flex shadow-lg shadow-gray-300 relative z-2 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-center">
     <button v-on:click="toggleInput" class="">
       <i
         class="pi pi-plus hover:bg-gray-100 hover:cursor-pointer rounded-sm"
@@ -100,7 +100,7 @@ onMounted(() => {
     <div
       v-for="product in sortedProducts"
       :key="product.id"
-      class="flex align-items-center border border-gray-200 bg-white px-3 py-2 text-xs shadow-sm hover:border-gray-400 text-gray-900"
+      class="flex align-items-center border z-1 relative border-gray-200 bg-white px-3 py-2 text-xs shadow-sm hover:border-gray-400 text-gray-900"
     >
       <Checkbox
         :inputId="`prod_${product.id}`"

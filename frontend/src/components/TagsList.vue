@@ -177,6 +177,10 @@ const getTagColors = (colorName) => {
   background-color: var(--color-gray-50);
   flex-shrink: 0;
   height: 34px;
+  position: relative;
+  z-index: 2;
+  --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
 
 .tags-title-button {
