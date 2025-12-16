@@ -7,7 +7,7 @@
       
       <div class="w-[250px] border-r border-gray-300 flex flex-col overflow-hidden">
         
-        <div class="flex-1 min-h-0 overflow-y-auto">
+        <div class="flex-1 min-h-0 ">
           <ProductList @select-product="handleProductSelect" />
         </div>
 
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto">
+      <div class="flex-1">
         <RequirementBoard
           @select-requirement="openRequirementDetail"
           @create-architecture="startCreateArchitecture"
