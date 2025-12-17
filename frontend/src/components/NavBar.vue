@@ -15,12 +15,18 @@ const requirementsStore = useRequirementsStore()
 const products = computed(() => productStore.products)
 const selectedProductIds = computed(() => productStore.selectedProductIds)
 const notSelectedProducts = computed(() =>
-  products.value.filter((p) => !selectedProductIds.value.includes(p.id))
+  products.value.filter((p) => !selectedProductIds.value.includes(p.id)),
+) 
+const allTags = computed(() => tagsStore.allKnownTags)
+const selectedTags = computed(() => tagsStore.tags)
+const notSelectedTags = computed(() =>
+  allTags.value.filter(
+    (tag) => !selectedTags.value.includes(tag),
+  ),
 )
-
 const searchTerms = computed(() => [
-  { name: 'Tags', list: tagsStore.allTags },
-  { name: 'Products', list: notSelectedProducts.value },
+  { name: 'Tags', list: notSelectedTags.value },
+  { name: 'Products', list: notSelectedProducts.value},
   { name: 'Architectures', list: requirementsStore.architectures },
   { name: 'MUST', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'MUST') },
   { name: 'SHOULD', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'SHOULD') },
@@ -71,6 +77,8 @@ const pickTerm = (event) => {
   } else if (selectedTerm && activeTerm.value != null) {
     if (['MUST', 'SHOULD', 'COULD', 'Architectures'].includes(activeTerm.value)) {
       emit('select-requirement', selectedTerm.id)
+    } else if (activeTerm.value === 'Tags') {
+      tagsStore.addTag(selectedTerm.label)
     } else if (activeTerm.value === 'Products') {
       productStore.toggleProductSelection(selectedTerm.id, true)
     }

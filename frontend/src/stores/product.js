@@ -20,17 +20,11 @@ export const useProductStore = defineStore("productStore", {
                 this.products[index] = { ...this.products[index], ...updates }
             }
         },
-        toggleProductSelection(productId, isChecked) {
-            const index = this.selectedProductIds.indexOf(productId)
-            if (isChecked && index === -1) {
-                this.selectedProductIds.push(productId)
-            } else if (!isChecked && index !== -1) {
-                this.selectedProductIds.splice(index, 1)
-            }
-        },
-        deleteProduct(productId) {
-            this.products = this.products.filter(p => p.id !== productId)
+        removeProduct (productId) {
+            this.products = this.products.filter(product => product.id !== productId);
+            this.selectedProductIds = this.selectedProductIds.filter(id => id !== productId);
         }
+
     },
     getters: {
         getProductsWithStatus: (state) => {
