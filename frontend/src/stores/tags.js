@@ -36,7 +36,7 @@ export const useTagsStore = defineStore('tags', () => {
     }
   }
 
-  const tags = ref(loadFromStorage('tags', dummyTags))
+  const tags = ref(loadFromStorage('tags', []))
   const allKnownTags = ref(loadFromStorage('allKnownTags', dummyTags))
 
   const allTags = computed(() => tags.value)

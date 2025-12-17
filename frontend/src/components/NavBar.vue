@@ -19,11 +19,12 @@ const notSelectedProducts = computed(() =>
 ) 
 const allTags = computed(() => tagsStore.allKnownTags)
 const selectedTags = computed(() => tagsStore.tags)
-const notSelectedTags = computed(() =>
-  allTags.value.filter(
-    (tag) => !selectedTags.value.includes(tag),
-  ),
-)
+const notSelectedTags = computed(() => {
+  const selectedIds = selectedTags.value.map(t => t.id)
+  return allTags.value.filter(
+    (tag) => !selectedIds.includes(tag.id),
+  )
+})
 const searchTerms = computed(() => [
   { name: 'Tags', list: notSelectedTags.value },
   { name: 'Products', list: notSelectedProducts.value},
