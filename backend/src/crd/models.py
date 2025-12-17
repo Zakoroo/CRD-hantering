@@ -9,87 +9,47 @@ class Tag(models.Model):
         return self.name
 
 
-class Product(models.Model):
-    name = models.CharField(max_length=255, unique=True)
-    description = models.TextField(null=True, blank=True)
-    def __str__(self):
-        return self.name
-
-
-class Architecture(models.Model):
-    name = models.CharField(max_length=255, unique=True)
-    description = models.TextField(null=True, blank=True)
-
-    def __str__(self):
-        return self.name
-
-
 class Document(models.Model):
     name = models.CharField(max_length=255, unique=True)
     data = models.FileField(upload_to='documents/')
-    
-
-class Priority(models.Model):
-    name = models.CharField(max_length=255, unique=True)  # must, should, could
 
     def __str__(self):
         return self.name
 
 
-class Requirement(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-
-    def __str__(self):
-        return self.name
-
-
-class RequirementPriority(models.Model):
-    requirement = models.ForeignKey(Requirement, on_delete=models.CASCADE)
-    priority = models.ForeignKey(Priority, on_delete=models.CASCADE)
-    title = models.CharField(max_length=255, default='untitled')
+class TaggedEntity(models.Model):
+    title = models.CharField(max_length=255, unique=True)
     description = models.TextField(null=True, blank=True)
-    architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE, null=True, blank=True)
+    tags = models.ManyToManyField(Tag, blank=True)
+    attachments = models.ManyToManyField(Document, blank=True)
+
+    class Meta:
+        abstract = True
     
-    class Meta:
-        unique_together = ('requirement', 'priority')
+    def __str__(self):
+        return self.title
 
 
-class RequirementPriorityTag(models.Model):
-    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
-    requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
+class Architecture(TaggedEntity):
+    pass
 
-    class Meta:
-        unique_together = ('tag', 'requirementPriority')
+
+class Product(TaggedEntity):
+    pass
+
+
+class Requirement(TaggedEntity):
+    pass
+
+
+class RequirementGroup(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='requirement_groups')
+    must = models.ForeignKey(Requirement, on_delete=models.SET_NULL, null=True, blank=True, related_name='as_must')
+    should = models.ForeignKey(Requirement, on_delete=models.SET_NULL, null=True, blank=True, related_name='as_should')
+    could = models.ForeignKey(Requirement, on_delete=models.SET_NULL, null=True, blank=True, related_name='as_could')
     
-
-class ProductTag(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
-
-    class Meta:
-        unique_together = ('product', 'tag')
-
-
-class RequirementPriorityDocument(models.Model):
-    requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
-    document = models.ForeignKey(Document, on_delete=models.CASCADE)
-
-    class Meta:
-        unique_together = ('requirementPriority', 'document')
-
-
-class ArchitectureTag(models.Model):
-    architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)
-    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
-
-    class Meta:
-        unique_together = ('architecture', 'tag')
-
-
-class ArchitectureDocument(models.Model):
-    architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE)
-    document = models.ForeignKey(Document,on_delete=models.CASCADE)
-
-    class Meta:
-        unique_together = ("architecture","document")
-
+    def __str__(self):
+        m = self.must.title if self.must else "-"
+        s = self.should.title if self.should else "-"
+        c = self.could.title if self.could else "-"
+        return f"{self.product.title} Row: {m}; {s}; {c};"

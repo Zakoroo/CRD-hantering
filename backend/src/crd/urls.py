@@ -1,23 +1,52 @@
 from django.urls import path, include
-from rest_framework.routers import DefaultRouter
 from .views import *
 
-router = DefaultRouter()
-router.register(r'documents', DocumentViewSet, basename='document')
-router.register(r'products', ProductViewSet, basename='product')
-router.register(r'architectures', ArchitectureViewSet, basename='architecture')
-router.register(r'tags', TagViewSet, basename='tag')
-router.register(r'architecturetags', ArchitectureTagViewSet, basename='architecturetag')
-router.register(r'requirements', RequirementViewSet, basename='requirement')
-router.register(r'priorityViews', PriorityViewSet, basename='priorityView')
-router.register(r'requirementprioritys', RequirementPriorityViewSet, basename='requirementpriority')
-router.register(r'requirementprioritytags', RequirementPriorityTagViewSet, basename='requirementprioritytag')
-router.register(r'producttags', ProductTagViewSet, basename='producttag')
-router.register(r'RequirementPriorityDocuments', RequirementPriorityDocumentViewSet, basename='RequirementPriorityDocument')
-router.register(r'architecturedocuments', ArchitectureDocument, basename='architecturedocument')
+'''
+End points:
+------------ tags ------------
+1) GET /tags/
+return example: 
+[
+    {id: 0, label: "cars", color: "#ffffff"},
+    ...
+]
+
+2) POST /tags/ TODO
+3) DELETE /tags/ TODO
+
+------------ products ------------
+4) GET /products/
+return example:
+[
+    { id: 1, name: "mobile", count: 24 },
+    ...
+]
+
+5) POST /products/ TODO
+6) PATCH /products/ TODO # modifies 
+7) DELETE /products/ TODO 
+
+------------ requirements ------------
+8) GET /requirements/
+return example:
+[
+    {
+        id: 1,
+        groupId: 1,
+        importance: "must",
+        title: "User can log in with BankID in mobile apps",
+        description:
+"Allow customers to log in using BankID in both iOS and Android apps.",
+        tags: "Security, Mobile, UX",
+        attachments: "login-flow-mobile.png, auth-sequence-mobile.pdf",
+        architectureIds: [101],
+        productIds: [1, 2, 3, 14, 13],
+    }
+]
+
+'''
 
 urlpatterns = [
-    path('', include(router.urls))
 ]
 
 

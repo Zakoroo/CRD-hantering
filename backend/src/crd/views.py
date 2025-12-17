@@ -24,39 +24,44 @@ class TagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     serializer_class = TagSerializer
 
 
-class ArchitectureTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = ArchitectureTag.objects.all()
-    serializer_class = ArchitectureTagSerializer
-
-
 class RequirementViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
     queryset = Requirement.objects.all()
     serializer_class = RequirementSerializer
 
 
-class PriorityViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = Priority.objects.all()
-    serializer_class = PrioritySerializer
+# def get_products(request):
+#     all_products = [
+#         {
+#             'id': product.pk,
+#             'name': product.name,
+#             'count': Requirement.objects.filter(),
+#         } for product in Product.objects.all()
+#     ]
+    
+#     return JsonResponse(list(all_products))
 
 
-class RequirementPriorityViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = RequirementPriority.objects.all()
-    serializer_class = RequirementPrioritySerializer
+# def get_tags(request):
+#     all_tags = Tag.objects.all().values(
+#         'id',
+#         'color',
+#         label = 'name'
+#     )
 
-class RequirementPriorityTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = RequirementPriorityTag.objects.all()
-    serializer_class = RequirementPriorityTagSerializer
-
-
-class ProductTagViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = ProductTag.objects.all()
-    serializer_class = ProductTagSerializer
-
-class RequirementPriorityDocumentViewSet(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = RequirementPriorityDocument.objects.all()
-    serializer_class = RequirementPriorityDocumentSerializer
+#     return JsonResponse(list(all_tags))
 
 
-class ArchitectureDocument(RealtimeViewMixin, viewsets.ModelViewSet):
-    queryset = ArchitectureDocument.objects.all()
-    serializer_class = ArchitectureDocumentSerializer
+# def get_requirements(request):
+#     """
+#     id: 103,
+#     groupId: 1003, // Product id ref
+#     importance: "ARCHITECTURE", // 
+#     title: "Payments processing architecture",
+#     description:
+#       "Dedicated payments domain with idempotent APIs and compensating actions.",
+#     tags: "Payments, Backend, Compliance, API",
+#     attachments: null,
+#     productIds: [1, 2, 3, 19, 13],
+#     """
+
+    
