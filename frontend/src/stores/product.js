@@ -22,7 +22,12 @@ export const useProductStore = defineStore("productStore", {
             } else if (!isChecked && index !== -1) {
                 this.selectedProductIds.splice(index, 1);
             }
+        },
+        removeProduct (productId) {
+            this.products = this.products.filter(product => product.id !== productId);
+            this.selectedProductIds = this.selectedProductIds.filter(id => id !== productId);
         }
+
     },
     getters: {
         getProductsWithStatus: (state) => {

@@ -18,9 +18,15 @@ const selectedProductIds = computed(() => productStore.selectedProductIds)
 const notSelectedProducts = computed(() =>
   products.value.filter((p) => !selectedProductIds.value.includes(p.id)),
 ) 
-
+const allTags = computed(() => tagsStore.allKnownTags)
+const selectedTags = computed(() => tagsStore.tags)
+const notSelectedTags = computed(() =>
+  allTags.value.filter(
+    (tag) => !selectedTags.value.includes(tag),
+  ),
+)
 const searchTerms = computed(() => [
-  { name: 'Tags', list: tagsStore.allTags },
+  { name: 'Tags', list: notSelectedTags.value },
   { name: 'Products', list: notSelectedProducts.value},
   { name: 'Architectures', list: requirementsStore.architectures },
   {
@@ -97,7 +103,7 @@ const pickTerm = (event) => {
     ) {
       emit('select-requirement', selectedTerm.id)
     } else if (activeTerm.value === 'Tags') {
-      // Tags selected - do nothing for now
+      tagsStore.addTag(selectedTerm.label)
     } else if (activeTerm.value === 'Products') {
       productStore.toggleProductSelection(selectedTerm.id, true)
     }

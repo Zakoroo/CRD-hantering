@@ -142,6 +142,7 @@ export const useTagsStore = defineStore('tags', () => {
   return {
     tags,
     allTags,
+    allKnownTags,
     colors,
     getTagColors,
     searchTags,
