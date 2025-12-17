@@ -33,6 +33,12 @@
       @created="finishCreateRequirement"
       class=" relative -"
     />
+
+    <ProductDetail
+      v-if="activeProductId !== null"
+      :product-id="activeProductId"
+      @close="closeProductDetail"
+    />
   </div>
 </template>
 
@@ -44,11 +50,13 @@ import ProductList from "../components/ProductList.vue";
 import Tags from "../components/TagsList.vue";
 import RequirementBoard from "../components/RequirementBoard.vue";
 import RequirementDetail from "../components/RequirementDetail.vue";
+import ProductDetail from "../components/ProductDetail.vue";
 import { useRequirementsStore } from "../stores/requirements";
 
 const requirementsStore = useRequirementsStore();
 
 const activeRequirementId = ref(null);
+const activeProductId = ref(null);
 const isCreating = ref(false);
 
 const tempRequirement = ref({
@@ -118,6 +126,10 @@ function startCreateArchitecture() {
 }
 
 function handleProductSelect(productId) {
-  console.log("Selected product:", productId);
+  activeProductId.value = productId;
+}
+
+function closeProductDetail() {
+  activeProductId.value = null;
 }
 </script>

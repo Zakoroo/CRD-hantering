@@ -1,4 +1,3 @@
-<!-- Javascript/Logic/PrimeVueImport -->
 <script setup>
 import Button from 'primevue/button'
 import { AutoComplete, Chip } from 'primevue'
@@ -16,25 +15,16 @@ const requirementsStore = useRequirementsStore()
 const products = computed(() => productStore.products)
 const selectedProductIds = computed(() => productStore.selectedProductIds)
 const notSelectedProducts = computed(() =>
-  products.value.filter((p) => !selectedProductIds.value.includes(p.id)),
-) 
+  products.value.filter((p) => !selectedProductIds.value.includes(p.id))
+)
 
 const searchTerms = computed(() => [
   { name: 'Tags', list: tagsStore.allTags },
-  { name: 'Products', list: notSelectedProducts.value},
+  { name: 'Products', list: notSelectedProducts.value },
   { name: 'Architectures', list: requirementsStore.architectures },
-  {
-    name: 'MUST',
-    list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'MUST'),
-  },
-  {
-    name: 'SHOULD',
-    list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'SHOULD'),
-  },
-  {
-    name: 'COULD',
-    list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'COULD'),
-  },
+  { name: 'MUST', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'MUST') },
+  { name: 'SHOULD', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'SHOULD') },
+  { name: 'COULD', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'COULD') }
 ])
 
 const showRequirementDetail = ref(false)
@@ -77,38 +67,20 @@ const pickTerm = (event) => {
   if (selectedTerm && activeTerm.value == null) {
     activeTerm.value = selectedTerm
     placeholderText.value = `Search in "${selectedTerm}"`
-    if (
-      selectedTerm === 'MUST' ||
-      selectedTerm === 'SHOULD' ||
-      selectedTerm === 'COULD' ||
-      selectedTerm === 'Architectures'
-    ) {
-      showRequirementDetail.value = true
-    } else {
-      showRequirementDetail.value = false
-    }
+    showRequirementDetail.value = ['MUST', 'SHOULD', 'COULD', 'Architectures'].includes(selectedTerm)
   } else if (selectedTerm && activeTerm.value != null) {
-    // Show requirement detail view
-    if (
-      activeTerm.value === 'MUST' ||
-      activeTerm.value === 'SHOULD' ||
-      activeTerm.value === 'COULD' ||
-      activeTerm.value === 'Architectures'
-    ) {
+    if (['MUST', 'SHOULD', 'COULD', 'Architectures'].includes(activeTerm.value)) {
       emit('select-requirement', selectedTerm.id)
-    } else if (activeTerm.value === 'Tags') {
-      // Tags selected - do nothing for now
     } else if (activeTerm.value === 'Products') {
       productStore.toggleProductSelection(selectedTerm.id, true)
     }
   }
 
   nextTick(() => {
-    selectedItem.value = null 
+    selectedItem.value = null
   })
 }
 
-// 2. Function to remove a chip/term
 const removeTerm = () => {
   activeTerm.value = null
   placeholderText.value = 'Search'

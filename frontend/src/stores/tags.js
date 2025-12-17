@@ -1,12 +1,9 @@
-import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { defineStore } from "pinia"
+import { ref, computed } from "vue"
+import { dummyTags } from "../data/dummyData"
 
-// IMPORTERA DUMMYDATA
-import { dummyTags } from "../data/dummyData";
-
-localStorage.removeItem("tags");
-localStorage.removeItem("allKnownTags");
-
+localStorage.removeItem("tags")
+localStorage.removeItem("allKnownTags")
 
 export const useTagsStore = defineStore('tags', () => {
   const colors = [
@@ -26,11 +23,9 @@ export const useTagsStore = defineStore('tags', () => {
     { name: 'purple', bg: '#a855f7', text: '#ffffff' },
     { name: 'fuchsia', bg: '#d946ef', text: '#ffffff' },
     { name: 'pink', bg: '#ec4899', text: '#ffffff' },
-    { name: 'rose', bg: '#f43f5e', text: '#ffffff' },
+    { name: 'rose', bg: '#f43f5e', text: '#ffffff' }
   ]
 
-
-  // Ladda från localStorage eller använd dummyTags
   const loadFromStorage = (key, defaultValue) => {
     try {
       const stored = localStorage.getItem(key)
@@ -67,15 +62,11 @@ export const useTagsStore = defineStore('tags', () => {
     const r = parseInt(color.substr(0, 2), 16)
     const g = parseInt(color.substr(2, 2), 16)
     const b = parseInt(color.substr(4, 2), 16)
-    
     return (r * 299 + g * 587 + b * 114) / 1000
   }
 
   const searchTags = (query) => {
-    if (!query || query.trim() === '') {
-      return []
-    }
-
+    if (!query || query.trim() === '') return []
     const lowerQuery = query.toLowerCase().trim()
     return allKnownTags.value
       .filter(tag => tag.label.toLowerCase().startsWith(lowerQuery))
@@ -93,16 +84,13 @@ export const useTagsStore = defineStore('tags', () => {
 
   const addTag = (label) => {
     if (!label || label.trim() === '') return null
-
     const trimmedLabel = label.trim()
 
-    // Finns i aktiva tags?
     const existingTag = tags.value.find(
       tag => tag.label.toLowerCase() === trimmedLabel.toLowerCase()
     )
     if (existingTag) return existingTag
 
-    // Finns i historiken?
     const knownTag = allKnownTags.value.find(
       tag => tag.label.toLowerCase() === trimmedLabel.toLowerCase()
     )
@@ -112,14 +100,11 @@ export const useTagsStore = defineStore('tags', () => {
       return knownTag
     }
 
-    // Annars skapa ny tag
-    const newId =
-      allKnownTags.value.length > 0
-        ? Math.max(...allKnownTags.value.map(t => t.id)) + 1
-        : 1
+    const newId = allKnownTags.value.length > 0
+      ? Math.max(...allKnownTags.value.map(t => t.id)) + 1
+      : 1
 
-    const randomColor =
-      colors[Math.floor(Math.random() * colors.length)].name
+    const randomColor = colors[Math.floor(Math.random() * colors.length)].name
 
     const newTag = {
       id: newId,
@@ -129,7 +114,6 @@ export const useTagsStore = defineStore('tags', () => {
 
     tags.value.push(newTag)
     allKnownTags.value.push(newTag)
-
     saveToStorage()
     return newTag
   }

@@ -24,21 +24,15 @@ const removeTag = (tagId) => {
   tagsStore.removeTag(tagId)
 }
 
-// Toggle input
 const toggleInput = () => {
   showInput.value = !showInput.value
   if (showInput.value) {
-    // Focus input efter render
-    setTimeout(() => {
-      document.getElementById('new-tag-input')?.focus()
-    }, 50)
+    setTimeout(() => document.getElementById('new-tag-input')?.focus(), 50)
   }
 }
 
-// Hantera Enter
 const handleEnter = (event) => {
-  if (event.key === 'Enter') {
-    if (newTagLabel.value.trim() === '') return
+  if (event.key === 'Enter' && newTagLabel.value.trim()) {
     tagsStore.addTag(newTagLabel.value.trim())
     newTagLabel.value = ''
     showInput.value = false
@@ -52,7 +46,6 @@ const selectSuggestion = (tag) => {
   showInput.value = false
 }
 
-// Hantera blur
 const handleBlur = () => {
   setTimeout(() => {
     newTagLabel.value = ''
@@ -60,10 +53,7 @@ const handleBlur = () => {
   }, 100)
 }
 
-// Hämta färg för tag
-const getTagColors = (colorName) => {
-  return tagsStore.getTagColors(colorName)
-}
+const getTagColors = (colorName) => tagsStore.getTagColors(colorName)
 </script>
 
 <template>
