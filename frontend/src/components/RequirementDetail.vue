@@ -510,7 +510,6 @@ function saveAllChanges() {
       }
     }
 
-    requirementsStore.syncProductsFromArchitecture(archId);
 
     return;
   }
