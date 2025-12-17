@@ -14,30 +14,29 @@ services:
 
   backend:
     build: ./backend
-    command: sh -c "sleep 5 && cd src && uv run python manage.py migrate && uv run python manage.py loaddata initial_data.json || true && uv run daphne -b 0.0.0.0 -p 8000 main.asgi:application"
+    command: sh -c "sleep 1 && cd src && uv run python manage.py migrate && uv run python manage.py loaddata initial_data.json || true && uv run daphne -b 0.0.0.0 -p 8000 main.asgi:application"
  
 
     environment:
       DATABASE_URL: postgresql://admin:password123@db:5432/CRD
 
     volumes:
-      - ./backend:/app 
+      - ./backend/src:/app/src
     ports:
       - "8000:8000"
     depends_on:
       - db
 
-  frontend:
-    build: ./frontend
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
-    ports:
-      - "5173:5173"
-    depends_on:
-      - backend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    
+#  frontend:
+#    build: ./frontend
+#    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+#    ports:
+#      - "5173:5173"
+#    depends_on:
+#      - backend
+#    volumes:
+#      - ./frontend:/app
+#      - /app/node_modules  
 
 volumes:
   postgres_data:

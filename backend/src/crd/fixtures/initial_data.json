@@ -1,303 +1,109 @@
 [
-  {
-    "model": "crd.tag",
-    "pk": 1,
-    "fields": {
-      "name": "Safety/Hazmat",
-      "color": "#FF5733"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 2,
-    "fields": {
-      "name": "Power/Battery Life",
-      "color": "#33FF57"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 3,
-    "fields": {
-      "name": "Regulatory (FCC/CE)",
-      "color": "#3357FF"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 4,
-    "fields": {
-      "name": "Ergonomics/Industrial Design",
-      "color": "#FF33A1"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 5,
-    "fields": {
-      "name": "Supply Chain/Sourcing",
-      "color": "#33FFF6"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 6,
-    "fields": {
-      "name": "Manufacturing Tolerance",
-      "color": "#FF8C00"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 7,
-    "fields": {
-      "name": "Mechanical Engineering",
-      "color": "#8A2BE2"
-    }
-  },
-  {
-    "model": "crd.tag",
-    "pk": 8,
-    "fields": {
-      "name": "Firmware",
-      "color": "#00CED1"
-    }
-  },
-  {
-    "model": "crd.product",
-    "pk": 1,
-    "fields": {
-      "name": "ProSight Camera V2",
-      "description": "High-end digital camera body with interchangeable lenses."
-    }
-  },
-  {
-    "model": "crd.product",
-    "pk": 2,
-    "fields": {
-      "name": "Smart-Watch Explorer",
-      "description": "Wearable device focusing on outdoor tracking and long battery life."
-    }
-  },
-  {
-    "model": "crd.product",
-    "pk": 3,
-    "fields": {
-      "name": "Modular Drone Kit",
-      "description": null
-    }
-  },
-  {
-    "model": "crd.product",
-    "pk": 4,
-    "fields": {
-      "name": "Telematics Unit (Automotive)",
-      "description": "Embedded unit for vehicle diagnostics and connectivity."
-    }
-  },
-  {
-    "model": "crd.architecture",
-    "pk": 1,
-    "fields": {
-      "name": "High-Speed Bus (I2C/SPI)",
-      "description": "Standardized communication protocol for internal components and sensors."
-    }
-  },
-  {
-    "model": "crd.architecture",
-    "pk": 2,
-    "fields": {
-      "name": "IoT Mesh Network (Zigbee)",
-      "description": "Utilizing a low-power, self-healing mesh network for device communication."
-    }
-  },
-  {
-    "model": "crd.architecture",
-    "pk": 3,
-    "fields": {
-      "name": "Legacy Wired Schematic",
-      "description": null
-    }
-  },
-  {
-    "model": "crd.architecture",
-    "pk": 4,
-    "fields": {
-      "name": "Battery Management System (BMS)",
-      "description": "Dedicated architecture for charging, protection, and monitoring of Li-ion cells."
-    }
-  },
-  {
-    "model": "crd.document",
-    "pk": 1,
-    "fields": {
-      "name": "RoHS Hazardous Materials Declaration",
-      "data": "documents/rohs_declaration.pdf"
-    }
-  },
-  {
-    "model": "crd.document",
-    "pk": 2,
-    "fields": {
-      "name": "FCC Certification Test Report",
-      "data": "documents/fcc_report.docx"
-    }
-  },
-  {
-    "model": "crd.document",
-    "pk": 3,
-    "fields": {
-      "name": "CAD Renderings - Grip Design",
-      "data": "documents/grip_cad.zip"
-    }
-  },
-  {
-    "model": "crd.document",
-    "pk": 4,
-    "fields": {
-      "name": "Assembly Line Instructions V1.2",
-      "data": "documents/assembly_v1_2.pdf"
-    }
-  },
-  {
-    "model": "crd.document",
-    "pk": 5,
-    "fields": {
-      "name": "Thermal Stress Test Log Q2",
-      "data": "documents/thermal_log.xlsx"
-    }
-  },
-  {
-    "model": "crd.priority",
-    "pk": 1,
-    "fields": { "name": "Must" }
-  },
-  {
-    "model": "crd.priority",
-    "pk": 2,
-    "fields": { "name": "Should" }
-  },
-  {
-    "model": "crd.priority",
-    "pk": 3,
-    "fields": { "name": "Could" }
-  },
-  {
-    "model": "crd.requirement",
-    "pk": 1,
-    "fields": { "product": 1, "name": "Shutter Mechanism" }
-  },
-  {
-    "model": "crd.requirement",
-    "pk": 2,
-    "fields": { "product": 1, "name": "Exposure Metering" }
-  },
-  {
-    "model": "crd.requirement",
-    "pk": 3,
-    "fields": { "product": 2, "name": "Water Resistance (IP Rating)" }
-  },
-  {
-    "model": "crd.requirement",
-    "pk": 4,
-    "fields": { "product": 3, "name": "Propulsion System" }
-  },
-  {
-    "model": "crd.requirement",
-    "pk": 5,
-    "fields": { "product": 4, "name": "CAN Bus Integration" }
-  },
-  {
-    "model": "crd.requirement",
-    "pk": 6,
-    "fields": { "product": 2, "name": "Wireless Charging" }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 1,
-    "fields": {
-      "requirement": 1,
-      "priority": 1,
-      "title": "500,000 actuation lifespan",
-      "description": "Must guarantee the shutter mechanism operates reliably for at least half a million cycles. Requires material stress testing.",
-      "architecture": 3
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 2,
-    "fields": {
-      "requirement": 1,
-      "priority": 2,
-      "title": "Silent shutter mode",
-      "description": "Should incorporate a dampened spring or electronic shutter option to minimize audible noise.",
-      "architecture": 1
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 3,
-    "fields": {
-      "requirement": 3,
-      "priority": 1,
-      "title": "Achieve IP68 rating",
-      "description": "The watch enclosure must be fully sealed against dust and immersion up to 1.5m for 30 minutes.",
-      "architecture": null
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 4,
-    "fields": {
-      "requirement": 4,
-      "priority": 3,
-      "title": "Foldable propeller design",
-      "description": "Could explore a lightweight, folding propeller mechanism to improve portability.",
-      "architecture": null
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 5,
-    "fields": {
-      "requirement": 2,
-      "priority": 1,
-      "title": "Exposure variance below 0.1 EV",
-      "description": "Must maintain metering accuracy within 0.1 Exposure Value (EV) across all lighting conditions. Refer to Thermal Stress Log.",
-      "architecture": 1
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 6,
-    "fields": {
-      "requirement": 5,
-      "priority": 2,
-      "title": "Transmit vehicle speed data via CAN",
-      "description": "Should interface with the vehicle's High-Speed CAN bus to securely retrieve real-time speed data.",
-      "architecture": 1
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 7,
-    "fields": {
-      "requirement": 6,
-      "priority": 1,
-      "title": "Peak efficiency of 80% for charging coil",
-      "description": "Must ensure the wireless charging coil assembly achieves at least 80% power transfer efficiency.",
-      "architecture": 4
-    }
-  },
-  {
-    "model": "crd.requirementpriority",
-    "pk": 8,
-    "fields": {
-      "requirement": 6,
-      "priority": 3,
-      "title": "Ambient temperature display on charge status",
-      "description": null,
-      "architecture": 4
-    }
-  }
+  {"model": "crd.tag", "pk": 1, "fields": {"name": "Security", "color": "#FF5733"}},
+  {"model": "crd.tag", "pk": 2, "fields": {"name": "Performance", "color": "#33FF57"}},
+  {"model": "crd.tag", "pk": 3, "fields": {"name": "Scalability", "color": "#3357FF"}},
+  {"model": "crd.tag", "pk": 4, "fields": {"name": "UX", "color": "#FF33F5"}},
+  {"model": "crd.tag", "pk": 5, "fields": {"name": "API", "color": "#FFD700"}},
+  {"model": "crd.tag", "pk": 6, "fields": {"name": "Database", "color": "#00CED1"}},
+  {"model": "crd.tag", "pk": 7, "fields": {"name": "Mobile", "color": "#FF8C00"}},
+  {"model": "crd.tag", "pk": 8, "fields": {"name": "Analytics", "color": "#20B2AA"}},
+
+  {"model": "crd.priority", "pk": 1, "fields": {"name": "Must"}},
+  {"model": "crd.priority", "pk": 2, "fields": {"name": "Should"}},
+  {"model": "crd.priority", "pk": 3, "fields": {"name": "Could"}},
+
+  {"model": "crd.product", "pk": 1, "fields": {"name": "Customer Portal", "description": "Web portal for customers"}},
+  {"model": "crd.product", "pk": 2, "fields": {"name": "Payment Gateway", "description": "Secure payment processing"}},
+  {"model": "crd.product", "pk": 3, "fields": {"name": "Mobile App", "description": null}},
+  {"model": "crd.product", "pk": 4, "fields": {"name": "Analytics Dashboard", "description": "Real-time reporting"}},
+  {"model": "crd.product", "pk": 5, "fields": {"name": "API Gateway", "description": null}},
+
+  {"model": "crd.producttag", "pk": 1, "fields": {"product": 1, "tag": 4}},
+  {"model": "crd.producttag", "pk": 2, "fields": {"product": 1, "tag": 1}},
+  {"model": "crd.producttag", "pk": 3, "fields": {"product": 2, "tag": 1}},
+  {"model": "crd.producttag", "pk": 4, "fields": {"product": 2, "tag": 5}},
+  {"model": "crd.producttag", "pk": 5, "fields": {"product": 3, "tag": 7}},
+  {"model": "crd.producttag", "pk": 6, "fields": {"product": 4, "tag": 8}},
+  {"model": "crd.producttag", "pk": 7, "fields": {"product": 5, "tag": 5}},
+
+  {"model": "crd.architecture", "pk": 1, "fields": {"name": "Microservices", "description": "Distributed services"}},
+  {"model": "crd.architecture", "pk": 2, "fields": {"name": "Monolithic", "description": "Single-tier architecture"}},
+  {"model": "crd.architecture", "pk": 3, "fields": {"name": "Serverless", "description": null}},
+  {"model": "crd.architecture", "pk": 4, "fields": {"name": "Event-Driven", "description": "Event-based architecture"}},
+
+  {"model": "crd.architecturetag", "pk": 1, "fields": {"architecture": 1, "tag": 3}},
+  {"model": "crd.architecturetag", "pk": 2, "fields": {"architecture": 3, "tag": 3}},
+  {"model": "crd.architecturetag", "pk": 3, "fields": {"architecture": 4, "tag": 2}},
+
+  {"model": "crd.document", "pk": 1, "fields": {"name": "Security Guide", "data": "documents/security.pdf"}},
+  {"model": "crd.document", "pk": 2, "fields": {"name": "API Specification", "data": "documents/api_spec.pdf"}},
+  {"model": "crd.document", "pk": 3, "fields": {"name": "Database Schema", "data": "documents/db_schema.pdf"}},
+  {"model": "crd.document", "pk": 4, "fields": {"name": "UX Guidelines", "data": "documents/ux_guide.pdf"}},
+  {"model": "crd.document", "pk": 5, "fields": {"name": "Performance Tests", "data": "documents/perf_tests.xlsx"}},
+
+  {"model": "crd.architecturedocument", "pk": 1, "fields": {"architecture": 1, "document": 2}},
+  {"model": "crd.architecturedocument", "pk": 2, "fields": {"architecture": 3, "document": 2}},
+  {"model": "crd.architecturedocument", "pk": 3, "fields": {"architecture": 4, "document": 5}},
+
+  {"model": "crd.requirement", "pk": 1, "fields": {"product": 1}},
+  {"model": "crd.requirement", "pk": 2, "fields": {"product": 1}},
+  {"model": "crd.requirement", "pk": 3, "fields": {"product": 2}},
+  {"model": "crd.requirement", "pk": 4, "fields": {"product": 2}},
+  {"model": "crd.requirement", "pk": 5, "fields": {"product": 3}},
+  {"model": "crd.requirement", "pk": 6, "fields": {"product": 3}},
+  {"model": "crd.requirement", "pk": 7, "fields": {"product": 4}},
+  {"model": "crd.requirement", "pk": 8, "fields": {"product": 5}},
+
+  {"model": "crd.requirementpriority", "pk": 1, "fields": {"requirement": 1, "priority": 1, "title": "User Authentication", "description": "Secure login with OAuth2", "architecture": 2}},
+  {"model": "crd.requirementpriority", "pk": 2, "fields": {"requirement": 1, "priority": 2, "title": "Two-Factor Auth", "description": "Optional 2FA support", "architecture": 2}},
+  {"model": "crd.requirementpriority", "pk": 3, "fields": {"requirement": 1, "priority": 3, "title": "Biometric Login", "description": "Fingerprint support", "architecture": null}},
+  
+  {"model": "crd.requirementpriority", "pk": 4, "fields": {"requirement": 2, "priority": 1, "title": "Dashboard UI", "description": "Real-time account dashboard", "architecture": 2}},
+  {"model": "crd.requirementpriority", "pk": 5, "fields": {"requirement": 2, "priority": 2, "title": "Custom Widgets", "description": "User-configurable widgets", "architecture": null}},
+  
+  {"model": "crd.requirementpriority", "pk": 6, "fields": {"requirement": 3, "priority": 1, "title": "PCI Compliance", "description": "Full PCI DSS compliance", "architecture": 1}},
+  {"model": "crd.requirementpriority", "pk": 8, "fields": {"requirement": 3, "priority": 2, "title": "Fraud Detection", "description": "ML-based fraud detection", "architecture": 1}},
+  
+  {"model": "crd.requirementpriority", "pk": 9, "fields": {"requirement": 4, "priority": 1, "title": "Transaction Logs", "description": "Audit trail for all transactions", "architecture": 1}},
+  {"model": "crd.requirementpriority", "pk": 10, "fields": {"requirement": 4, "priority": 3, "title": "Crypto Support", "description": "Bitcoin and Ethereum payments", "architecture": null}},
+  
+  {"model": "crd.requirementpriority", "pk": 12, "fields": {"requirement": 5, "priority": 1, "title": "Offline Mode", "description": "Core features work offline", "architecture": 2}},
+  
+  {"model": "crd.requirementpriority", "pk": 13, "fields": {"requirement": 6, "priority": 1, "title": "App Performance", "description": "Launch under 2 seconds", "architecture": 2}},
+  
+  {"model": "crd.requirementpriority", "pk": 14, "fields": {"requirement": 7, "priority": 1, "title": "Real-Time Charts", "description": "Interactive data visualization", "architecture": 4}},
+  {"model": "crd.requirementpriority", "pk": 16, "fields": {"requirement": 7, "priority": 2, "title": "Export Data", "description": "Export to PDF, Excel, CSV", "architecture": 3}},
+  {"model": "crd.requirementpriority", "pk": 17, "fields": {"requirement": 7, "priority": 3, "title": "AI Insights", "description": "ML-powered trend detection", "architecture": null}},
+  
+  {"model": "crd.requirementpriority", "pk": 18, "fields": {"requirement": 8, "priority": 1, "title": "RESTful API", "description": "REST API with versioning", "architecture": 1}},
+  {"model": "crd.requirementpriority", "pk": 20, "fields": {"requirement": 8, "priority": 2, "title": "GraphQL Endpoint", "description": "Optional GraphQL support", "architecture": 1}},
+
+  {"model": "crd.requirementprioritytag", "pk": 1, "fields": {"tag": 1, "requirementPriority": 1}},
+  {"model": "crd.requirementprioritytag", "pk": 2, "fields": {"tag": 1, "requirementPriority": 2}},
+  {"model": "crd.requirementprioritytag", "pk": 3, "fields": {"tag": 4, "requirementPriority": 4}},
+  {"model": "crd.requirementprioritytag", "pk": 4, "fields": {"tag": 1, "requirementPriority": 6}},
+  {"model": "crd.requirementprioritytag", "pk": 5, "fields": {"tag": 5, "requirementPriority": 6}},
+  {"model": "crd.requirementprioritytag", "pk": 7, "fields": {"tag": 1, "requirementPriority": 8}},
+  {"model": "crd.requirementprioritytag", "pk": 8, "fields": {"tag": 6, "requirementPriority": 9}},
+  {"model": "crd.requirementprioritytag", "pk": 9, "fields": {"tag": 7, "requirementPriority": 12}},
+  {"model": "crd.requirementprioritytag", "pk": 11, "fields": {"tag": 2, "requirementPriority": 13}},
+  {"model": "crd.requirementprioritytag", "pk": 12, "fields": {"tag": 8, "requirementPriority": 14}},
+  {"model": "crd.requirementprioritytag", "pk": 13, "fields": {"tag": 8, "requirementPriority": 16}},
+
+  {"model": "crd.requirementprioritytag", "pk": 15, "fields": {"tag": 5, "requirementPriority": 18}},
+  {"model": "crd.requirementprioritytag", "pk": 16, "fields": {"tag": 3, "requirementPriority": 18}},
+
+  {"model": "crd.requirementprioritytag", "pk": 18, "fields": {"tag": 5, "requirementPriority": 20}},
+
+  {"model": "crd.requirementprioritydocument", "pk": 1, "fields": {"requirementPriority": 1, "document": 1}},
+  {"model": "crd.requirementprioritydocument", "pk": 2, "fields": {"requirementPriority": 2, "document": 1}},
+  {"model": "crd.requirementprioritydocument", "pk": 3, "fields": {"requirementPriority": 4, "document": 4}},
+  {"model": "crd.requirementprioritydocument", "pk": 4, "fields": {"requirementPriority": 6, "document": 1}},
+  {"model": "crd.requirementprioritydocument", "pk": 6, "fields": {"requirementPriority": 8, "document": 1}},
+  {"model": "crd.requirementprioritydocument", "pk": 7, "fields": {"requirementPriority": 9, "document": 3}},
+  {"model": "crd.requirementprioritydocument", "pk": 8, "fields": {"requirementPriority": 13, "document": 5}},
+  {"model": "crd.requirementprioritydocument", "pk": 9, "fields": {"requirementPriority": 14, "document": 5}},
+  {"model": "crd.requirementprioritydocument", "pk": 10, "fields": {"requirementPriority": 16, "document": 4}},
+  {"model": "crd.requirementprioritydocument", "pk": 11, "fields": {"requirementPriority": 18, "document": 2}},
+  {"model": "crd.requirementprioritydocument", "pk": 13, "fields": {"requirementPriority": 20, "document": 2}}
 ]
