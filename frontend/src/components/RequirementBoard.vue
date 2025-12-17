@@ -1,28 +1,29 @@
 <template>
-  <div
-    class="grid grid-cols-4 border-b border-gray-200 bg-gray-50
-           text-xs font-semibold text-center relative z-2 shadow-lg shadow-gray-300"
-  >
-    <div class="py-2 border-r border-gray-200">MUST</div>
-    <div class="py-2 border-r border-gray-200">SHOULD</div>
-    <div class="py-2 border-r border-gray-200">COULD</div>
+  <div class="flex flex-col h-full">
+    <div
+      class="grid grid-cols-4 border-b border-gray-200 bg-gray-50
+             text-xs font-semibold text-center relative z-2 shadow-lg shadow-gray-300"
+    >
+      <div class="py-2 border-r border-gray-200">MUST</div>
+      <div class="py-2 border-r border-gray-200">SHOULD</div>
+      <div class="py-2 border-r border-gray-200">COULD</div>
 
-    <div class="py-2 relative">
-      <span>ARCHITECTURE</span>
+      <div class="py-2 relative">
+        <span>ARCHITECTURE</span>
 
-      <button
-        type="button"
-        class="absolute left-2 top-1/2 -translate-y-1/2
-              text-gray-500 hover:text-gray-800
-              text-[10px]"
-        @click.stop="$emit('create-architecture')"
-      >
-        <i class="pi pi-plus"></i>
-      </button>
+        <button
+          type="button"
+          class="absolute left-2 top-1/2 -translate-y-1/2
+                text-gray-500 hover:text-gray-800
+                text-[10px]"
+          @click.stop="$emit('create-architecture')"
+        >
+          <i class="pi pi-plus"></i>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div class="grid grid-cols-4 h-full">
+    <div class="grid grid-cols-4 flex-1 overflow-hidden">
     <div class="col-span-3 border-r border-gray-200 bg-gray-50 h-full overflow-y-auto">
       <div class="grid grid-cols-3 h-full">
         <div class="border-r border-gray-200 bg-gray-50 h-full">
@@ -85,6 +86,7 @@
         />
       </div>
     </div>
+  </div>
   </div>
 </template>
 

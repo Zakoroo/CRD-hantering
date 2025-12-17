@@ -73,64 +73,66 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="pl-4 gap-2 flex shadow-lg shadow-gray-300 relative z-2 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-center">
-    <button v-on:click="toggleInput" class="">
-      <i
-        class="pi pi-plus hover:bg-gray-100 hover:cursor-pointer rounded-sm"
-        style="font-size: 10px"
-      ></i>
-    </button>
-    <div class="py-2 border-gray-200 text-gray-700">PRODUCTS</div>
-    <input
-      v-if="showInput"
-      ref="inputRef"
-      id="productInput"
-      type="text"
-      placeholder="New Product"
-      @blur="handleBlur"
-      @keyup.enter="handleEnter"
-      style="
-        position: absolute;
-        left: 100px;
-        right: 5px;
-        top: 50%;
-        transform: translateY(-50%);
-        height: 24px;
-        padding: 0 8px;
-        border: 1px solid #9ca3af;
-        border-radius: 3px;
-        font-size: 12px;
-        font-weight: 400;
-        background-color: white;
-        color: #374151;
-        outline: none;
-      "
-    />
-  </div>
-  <TransitionGroup
-    name="product-list"
-    tag="div"
-    class="h-full overflow-auto"
-    move-class="transition-transform duration-400 ease-in-out"
-  >
-    <div
-      v-for="product in sortedProducts"
-      :key="product.id"
-      class="flex align-items-center border z-1 relative border-gray-200 bg-white px-3 py-2 text-xs shadow-sm hover:border-gray-400 text-gray-900"
-    >
-      <Checkbox
-        :inputId="`prod_${product.id}`"
-        :modelValue="product.checked"
-        @update:modelValue="toggleSelection(product.id, $event)"
-        :binary="true"
-        class="mr-5"
+  <div class="flex flex-col h-full">
+    <div class="pl-4 gap-2 flex shadow-lg shadow-gray-300 relative border-b border-gray-200 bg-gray-50 text-xs font-semibold text-center">
+      <button v-on:click="toggleInput" class="">
+        <i
+          class="pi pi-plus hover:bg-gray-100 hover:cursor-pointer rounded-sm"
+          style="font-size: 10px"
+        ></i>
+      </button>
+      <div class="py-2 border-gray-200 text-gray-700">PRODUCTS</div>
+      <input
+        v-if="showInput"
+        ref="inputRef"
+        id="productInput"
+        type="text"
+        placeholder="New Product"
+        @blur="handleBlur"
+        @keyup.enter="handleEnter"
+        style="
+          position: absolute;
+          left: 100px;
+          right: 5px;
+          top: 50%;
+          transform: translateY(-50%);
+          height: 24px;
+          padding: 0 8px;
+          border: 1px solid #9ca3af;
+          border-radius: 3px;
+          font-size: 12px;
+          font-weight: 400;
+          background-color: white;
+          color: #374151;
+          outline: none;
+        "
       />
-      <div
-        class="flex-1 cursor-pointer hover:text-blue-600"
-        @click="selectProduct(product.id)"
-      >
-        {{ product.name }}
-      </div>
     </div>
-  </TransitionGroup>
+    <TransitionGroup
+      name="product-list"
+      tag="div"
+      class="flex-1 overflow-auto"
+      move-class="transition-transform duration-400 ease-in-out"
+    >
+      <div
+        v-for="product in sortedProducts"
+        :key="product.id"
+        class="flex align-items-center border z-1 relative border-gray-200 bg-white px-3 py-2 text-xs shadow-sm hover:border-gray-400 text-gray-900"
+      >
+        <Checkbox
+          :inputId="`prod_${product.id}`"
+          :modelValue="product.checked"
+          @update:modelValue="toggleSelection(product.id, $event)"
+          :binary="true"
+          class="mr-5"
+        />
+        <div
+          class="flex-1 cursor-pointer hover:text-blue-600"
+          @click="selectProduct(product.id)"
+        >
+          {{ product.name }}
+        </div>
+      </div>
+    </TransitionGroup>
+  </div>
 </template>

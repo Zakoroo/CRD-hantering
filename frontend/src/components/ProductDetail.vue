@@ -207,7 +207,7 @@ function handleDeleteConfirm() {
     return;
   }
 
-  productStore.deleteProduct(product.value.id);
+  productStore.removeProduct(product.value.id);
   close();
 }
 
