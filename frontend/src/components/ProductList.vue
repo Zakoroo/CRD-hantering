@@ -74,7 +74,7 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col h-full">
-    <div class="pl-4 gap-2 flex shadow-lg shadow-gray-300 relative border-b border-gray-200 bg-gray-50 text-xs font-semibold text-center">
+    <div class="pl-4 gap-2 flex shadow-lg shadow-gray-300 relative z-2 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-center">
       <button v-on:click="toggleInput" class="">
         <i
           class="pi pi-plus hover:bg-gray-100 hover:cursor-pointer rounded-sm"
@@ -92,7 +92,7 @@ onMounted(() => {
         @keyup.enter="handleEnter"
         style="
           position: absolute;
-          left: 100px;
+          left: 110px;
           right: 5px;
           top: 50%;
           transform: translateY(-50%);
