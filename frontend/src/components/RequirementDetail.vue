@@ -110,7 +110,21 @@
       <!-- uppdatera MUST SHOULD COULD med något speciellt :) -->
     </div>
 
-    <div class="px-4 py-3 border-t flex justify-end">
+    <div class="px-4 py-3 border-t flex items-center" :class="canDelete ? 'justify-between' : 'justify-end'">
+      <!-- delete button - visas bara om det finns något att ta bort -->
+      <button
+        v-if="canDelete"
+        class="px-3 py-1 text-xs font-semibold rounded
+               bg-red-600 text-white border border-red-700
+               hover:bg-red-700 hover:border-red-800
+               active:scale-95 active:bg-red-800
+               transition transform"
+        @click="openDeleteConfirm"
+      >
+        Delete
+      </button>
+
+      <!-- Save button-->
       <button
         class="px-3 py-1 text-xs font-semibold rounded
                bg-green-600 text-white border border-green-700
@@ -123,6 +137,18 @@
       </button>
     </div>
   </aside>
+
+  <!-- Bekräftelsedialog för delete -->
+  <ConfirmDialog
+    :open="showDeleteConfirm"
+    :title="isArchitecture ? 'Delete Architecture' : 'Delete Requirement'"
+    :message="`Are you sure you want to delete: <br/>'${draftTitle}'?`"
+    warning="This action cannot be undone."
+    confirmText="DELETE"
+    cancelText="CANCEL"
+    @confirm="handleDeleteConfirm"
+    @cancel="showDeleteConfirm = false"
+  />
 </template>
 
 <script setup>
@@ -133,6 +159,7 @@ import RequirementTagsSection from "./RequirementTagsSection.vue";
 import RequirementAttachmentsSection from "./RequirementAttachmentsSection.vue";
 import RequirementLinksSection from "./RequirementLinksSection.vue";
 import RequirementProductsSection from "./RequirementProductsSection.vue";
+import ConfirmDialog from "./ConfirmDialog.vue";
 
 import { useRequirementsStore } from "../stores/requirements";
 import { useTagsStore } from "../stores/tags";
@@ -164,6 +191,9 @@ const tabs = ["MUST", "SHOULD", "COULD"];
 
 const showTitleMenu = ref(false);
 const editingTitle = ref(false);
+
+// State för delete-bekräftelse dialog
+const showDeleteConfirm = ref(false);
 
 const activeImportance = ref("MUST");
 
@@ -325,6 +355,16 @@ const linkedProducts = computed(() => {
 const availableProducts = computed(() => {
   const all = productStore.products || [];
   return all.filter((p) => !draftProductIds.value.includes(p.id));
+});
+
+const canDelete = computed(() => {
+  if (props.isCreating) return false;
+
+  const idToDelete = isArchitecture.value
+    ? baseRequirement.value?.id
+    : currentRequirement.value?.id;
+
+  return !!idToDelete;
 });
 
 function addProduct(productId) {
@@ -593,5 +633,26 @@ onMounted(() => {
 function close() {
   open.value = false;
   setTimeout(() => emit("close"), 300);
+}
+
+function openDeleteConfirm() {
+  showDeleteConfirm.value = true;
+}
+
+function handleDeleteConfirm() {
+  showDeleteConfirm.value = false;
+
+  const idToDelete = props.isCreating
+    ? null
+    : (isArchitecture.value ? baseRequirement.value?.id : currentRequirement.value?.id);
+
+  if (!idToDelete) {
+    close();
+    return;
+  }
+
+  requirementsStore.removeRequirement(idToDelete);
+
+  close();
 }
 </script>

@@ -24,21 +24,15 @@ const removeTag = (tagId) => {
   tagsStore.removeTag(tagId)
 }
 
-// Toggle input
 const toggleInput = () => {
   showInput.value = !showInput.value
   if (showInput.value) {
-    // Focus input efter render
-    setTimeout(() => {
-      document.getElementById('new-tag-input')?.focus()
-    }, 50)
+    setTimeout(() => document.getElementById('new-tag-input')?.focus(), 50)
   }
 }
 
-// Hantera Enter
 const handleEnter = (event) => {
-  if (event.key === 'Enter') {
-    if (newTagLabel.value.trim() === '') return
+  if (event.key === 'Enter' && newTagLabel.value.trim()) {
     tagsStore.addTag(newTagLabel.value.trim())
     newTagLabel.value = ''
     showInput.value = false
@@ -52,7 +46,6 @@ const selectSuggestion = (tag) => {
   showInput.value = false
 }
 
-// Hantera blur
 const handleBlur = () => {
   setTimeout(() => {
     newTagLabel.value = ''
@@ -60,10 +53,7 @@ const handleBlur = () => {
   }, 100)
 }
 
-// Hämta färg för tag
-const getTagColors = (colorName) => {
-  return tagsStore.getTagColors(colorName)
-}
+const getTagColors = (colorName) => tagsStore.getTagColors(colorName)
 </script>
 
 <template>
@@ -150,13 +140,12 @@ const getTagColors = (colorName) => {
   padding: 0 16px;
   border-style: var(--tw-border-style);
   border-width: 1px;
-  border-bottom-width: 2px;
+  border-bottom-width: 1px;
   border-color: var(--color-gray-200);
   background-color: var(--color-gray-50);
   flex-shrink: 0;
   height: 34px;
   position: relative;
-  z-index: 2;
   --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
@@ -179,7 +168,7 @@ const getTagColors = (colorName) => {
 }
 
 .tags-button i {
-  font-size: 10px;
+  font-size: 12px;
   padding: 2px;
   border-radius: 2px;
   transition: background-color 0.15s;
