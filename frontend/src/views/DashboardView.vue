@@ -31,6 +31,7 @@
       :temporary-requirement="tempRequirement"
       @close="closeRequirementDetail"
       @created="finishCreateRequirement"
+      @navigate-back="handleNavigateBack"
       class=" relative -"
     />
 
@@ -52,8 +53,10 @@ import RequirementBoard from "../components/RequirementBoard.vue";
 import RequirementDetail from "../components/RequirementDetail.vue";
 import ProductDetail from "../components/ProductDetail.vue";
 import { useRequirementsStore } from "../stores/requirements";
+import { useNavigationStore } from "../stores/navigation";
 
 const requirementsStore = useRequirementsStore();
+const navigationStore = useNavigationStore();
 
 const activeRequirementId = ref(null);
 const activeProductId = ref(null);
@@ -69,12 +72,14 @@ const tempRequirement = ref({
 
 function openRequirementDetail(id) {
   isCreating.value = false;
+  navigationStore.setHistory([{ type: 'requirement', id }]);
   activeRequirementId.value = id;
 }
 
 function closeRequirementDetail() {
   isCreating.value = false;
   activeRequirementId.value = null;
+  navigationStore.clear();
 }
 
 function startCreateRequirement() {
@@ -126,10 +131,22 @@ function startCreateArchitecture() {
 }
 
 function handleProductSelect(productId) {
+  navigationStore.setHistory([{ type: 'product', id: productId }]);
   activeProductId.value = productId;
 }
 
 function closeProductDetail() {
   activeProductId.value = null;
+  navigationStore.clear();
+}
+
+function handleNavigateBack(previousPanel) {
+  if (previousPanel.type === 'requirement') {
+    activeProductId.value = null;
+    activeRequirementId.value = previousPanel.id;
+  } else if (previousPanel.type === 'product') {
+    activeRequirementId.value = null;
+    activeProductId.value = previousPanel.id;
+  }
 }
 </script>

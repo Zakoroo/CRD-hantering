@@ -8,19 +8,30 @@
     @click.stop
   >
     <div class="flex justify-between items-center px-4 py-3 border-b">
-      <h2 class="font-semibold text-base">
-        <span v-if="!editingTitle">
-          {{ draftTitle }}
-        </span>
-        <input
-          v-else
-          v-model="draftTitle"
-          type="text"
-          class="border border-gray-300 px-2 py-1 rounded text-sm"
-          @blur="stopEditTitle"
-          @keyup.enter.prevent="stopEditTitle"
-        />
-      </h2>
+      <div class="flex items-center gap-3">
+        <button
+          v-if="navigationStore.canGoBack"
+          @click="goBack"
+          class="text-3xl font-medium text-gray-600 hover:text-gray-900 transition-colors cursor-pointer leading-none -mt-1"
+          title="Gå tillbaka"
+        >
+          ‹
+        </button>
+
+        <h2 class="font-semibold text-base">
+          <span v-if="!editingTitle">
+            {{ draftTitle }}
+          </span>
+          <input
+            v-else
+            v-model="draftTitle"
+            type="text"
+            class="border border-gray-300 px-2 py-1 rounded text-sm"
+            @blur="stopEditTitle"
+            @keyup.enter.prevent="stopEditTitle"
+          />
+        </h2>
+      </div>
 
       <div class="flex items-center gap-2">
         <div class="relative">
@@ -99,6 +110,8 @@
         @remove-architecture="removeArchitecture"
         @add-requirement="addRequirement"
         @remove-requirement="removeRequirement"
+        @navigate-to-architecture="navigateToArchitecture"
+        @navigate-to-requirement="navigateToRequirement"
       />
     </section>
 
@@ -142,7 +155,7 @@
   <ConfirmDialog
     :open="showDeleteConfirm"
     :title="isArchitecture ? 'Delete Architecture' : 'Delete Requirement'"
-    :message="`Are you sure you want to delete: <br/>'${draftTitle}'?`"
+    :message="deleteMessage"
     warning="This action cannot be undone."
     confirmText="DELETE"
     cancelText="CANCEL"
@@ -164,6 +177,7 @@ import ConfirmDialog from "./ConfirmDialog.vue";
 import { useRequirementsStore } from "../stores/requirements";
 import { useTagsStore } from "../stores/tags";
 import { useProductStore } from "../stores/product";
+import { useNavigationStore } from "../stores/navigation";
 
 const props = defineProps({
   requirementId: {
@@ -180,11 +194,12 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["close", "created"]);
+const emit = defineEmits(["close", "created", "navigate-back"]);
 
 const requirementsStore = useRequirementsStore();
 const tagsStore = useTagsStore();
 const productStore = useProductStore();
+const navigationStore = useNavigationStore();
 
 const open = ref(false);
 const tabs = ["MUST", "SHOULD", "COULD"];
@@ -217,6 +232,12 @@ const isArchitecture = computed(
     !props.isCreating &&
     baseRequirement.value?.importance === "ARCHITECTURE"
 );
+
+// Delete meddelande med radbrytning
+const deleteMessage = computed(() => {
+  return `Are you sure you want to delete:
+'${draftTitle.value}'?`;
+});
 
 const makeMissingRequirement = (groupId) => ({
   id: null,
@@ -438,6 +459,16 @@ function removeRequirement(reqId) {
   );
 }
 
+function navigateToArchitecture(archId) {
+  navigationStore.push({ type: 'requirement', id: Number(archId) });
+  emit("navigate-back", { type: 'requirement', id: Number(archId) });
+}
+
+function navigateToRequirement(reqId) {
+  navigationStore.push({ type: 'requirement', id: Number(reqId) });
+  emit("navigate-back", { type: 'requirement', id: Number(reqId) });
+}
+
 function setTab(tab) {
   activeImportance.value = tab;
 }
@@ -633,6 +664,16 @@ onMounted(() => {
 function close() {
   open.value = false;
   setTimeout(() => emit("close"), 300);
+}
+
+function goBack() {
+  const previousPanel = navigationStore.pop();
+
+  if (previousPanel) {
+    emit("navigate-back", previousPanel);
+  } else {
+    close();
+  }
 }
 
 function openDeleteConfirm() {

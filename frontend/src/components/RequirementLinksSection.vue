@@ -28,12 +28,17 @@
       <div
         v-for="arch in linkedArchitectures"
         :key="arch.id"
-        class="px-2 py-1 rounded border border-gray-200 text-xs flex justify-between items-center"
+        class="px-2 py-1 rounded border border-gray-200 text-xs flex justify-between items-center hover:bg-gray-50 transition-colors"
       >
-        <span>{{ arch.title }}</span>
+        <span
+          class="cursor-pointer flex-1 hover:text-blue-600 transition-colors"
+          @click="$emit('navigate-to-architecture', arch.id)"
+        >
+          {{ arch.title }}
+        </span>
         <button
-          class="text-[10px] leading-none ml-2"
-          @click="$emit('remove-architecture', arch.id)"
+          class="text-[10px] leading-none ml-2 hover:text-red-600"
+          @click.stop="$emit('remove-architecture', arch.id)"
         >
           X
         </button>
@@ -105,12 +110,17 @@
       <div
         v-for="req in linkedRequirements"
         :key="req.id"
-        class="px-2 py-1 rounded border border-gray-200 text-xs flex justify-between items-center"
+        class="px-2 py-1 rounded border border-gray-200 text-xs flex justify-between items-center hover:bg-gray-50 transition-colors"
       >
-        <span>{{ req.title }}</span>
+        <span
+          class="cursor-pointer flex-1 hover:text-blue-600 transition-colors"
+          @click="$emit('navigate-to-requirement', req.id)"
+        >
+          {{ req.title }}
+        </span>
         <button
-          class="text-[10px] leading-none ml-2"
-          @click="$emit('remove-requirement', req.id)"
+          class="text-[10px] leading-none ml-2 hover:text-red-600"
+          @click.stop="$emit('remove-requirement', req.id)"
         >
           ×
         </button>
@@ -185,6 +195,8 @@ const emit = defineEmits([
   "remove-architecture",
   "add-requirement",
   "remove-requirement",
+  "navigate-to-architecture",
+  "navigate-to-requirement",
 ]);
 
 const showArchitectureMenu = ref(false);

@@ -68,7 +68,7 @@ const handleCancel = () => {
       </div>
 
       <div class="px-6 py-4 space-y-4">
-        <p class="text-sm text-gray-700 font-medium">{{ message }}</p>
+        <p class="text-sm text-gray-700 font-medium whitespace-pre-line">{{ message }}</p>
 
         <ul v-if="items.length > 0" class="space-y-2 max-h-48 overflow-y-auto">
           <li
