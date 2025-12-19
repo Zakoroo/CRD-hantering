@@ -36,23 +36,27 @@ class Priority(models.Model):
         return self.name
 
 
-class Requirement(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-
-    def __str__(self):
-        return self.name
-
-
 class RequirementPriority(models.Model):
-    requirement = models.ForeignKey(Requirement, on_delete=models.CASCADE)
+
     priority = models.ForeignKey(Priority, on_delete=models.CASCADE)
     title = models.CharField(max_length=255, default='untitled')
     description = models.TextField(null=True, blank=True)
     architecture = models.ForeignKey(Architecture, on_delete=models.CASCADE, null=True, blank=True)
-    
-    class Meta:
-        unique_together = ('requirement', 'priority')
 
+
+# New table for Many to many relation betw prod n req
+class RequirementProduct(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    requirement = models.ForeignKey(RequirementPriority,on_delete=models.CASCADE)
+    
+    def __str__(self):
+        return ""
+
+
+class Requirement(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    def __str__(self):
+        return
 
 class RequirementPriorityTag(models.Model):
     tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
@@ -68,7 +72,6 @@ class ProductTag(models.Model):
 
     class Meta:
         unique_together = ('product', 'tag')
-
 
 class RequirementPriorityDocument(models.Model):
     requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
