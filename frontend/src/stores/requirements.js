@@ -109,6 +109,18 @@ export const useRequirementsStore = defineStore("requirements", () => {
     item.productIds = Array.isArray(productIds) ? [...productIds] : [];
   };
 
+
+  const mergeProductsForItem = (id, productIds) => {
+    const item = getById(id);
+    if (!item) return;
+
+    const existing = Array.isArray(item.productIds) ? item.productIds : [];
+    const incoming = Array.isArray(productIds) ? productIds : [];
+    if (incoming.length === 0) return;
+
+    item.productIds = Array.from(new Set([...existing, ...incoming]));
+  };
+
   const syncProductsFromArchitecture = (archId) => {
     const arch = getById(archId);
     if (!arch) return;
@@ -131,8 +143,9 @@ export const useRequirementsStore = defineStore("requirements", () => {
 
     const linkedArchs = getLinkedArchitecturesForRequirement(reqId) ?? [];
     for (const arch of linkedArchs) {
-      setProductsForItem(arch.id, products);
-      syncProductsFromArchitecture(arch.id);
+      mergeProductsForItem(arch.id, products);
+
+
     }
   };
 
