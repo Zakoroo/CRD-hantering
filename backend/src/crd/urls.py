@@ -5,18 +5,23 @@ from rest_framework.routers import DefaultRouter
 from .views import *
 from crd.models import Product, Tag, Requirement
 urlpatterns = [
-    path('products/',get_products),
-    path('tags/',get_tags),
+    # Products 
+    path('products/',handle_products),
+    
+    # Tags
+    path('tags/',handle_tags),
+    path('tags/<int:tag_id>/',handle_tag),
+
+    # Requirements
     path('requirements/',get_requirements),
-    path('requirement/<int:prod_id>/',get_requirement),
+    path('products/<int:prod_id>/requirement/',get_requirement_from_prod),
+
+    # Architectures
     path('architectures/',get_architectures),
     path('architecture/<int:arch_id>/',get_architecture),
-    path('architectures/product/<int:prod_id>/',get_architectures_by_product),
-    path('document/<int:doc_id>/',get_document),
-    
-    path('post_tag/',post_tag),
-    path('post_product/', post_product),
-    path('post_requirement/',post_requirement),
+    path('product/<int:prod_id>/architectures',get_architectures_by_product),
 
+    # Documents
+    path('document/<str:doc_name>/',get_document),
 ]
     

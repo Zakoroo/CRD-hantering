@@ -37,7 +37,7 @@ from modulars.realtime import ViewModular
 from django.http import JsonResponse
 from django.db.models import F, Count
 ''' Alla views '''
-
+""" 
 class DocumentViewSet(ViewModular, viewsets.ModelViewSet):
     queryset = Document.objects.all()
     serializer_class = DocumentSerializer
@@ -91,9 +91,12 @@ class ArchitectureDocument(ViewModular, viewsets.ModelViewSet):
     queryset = ArchitectureDocument.objects.all()
     serializer_class = ArchitectureDocumentSerializer
 
+ """
 
+########### PRODUCT #################
 # http://localhost:8000/api/products/
-def get_products(request):
+@csrf_exempt
+def handle_products(request):
     
     if request.method == 'GET':
         all_products = Product.objects.all().prefetch_related(
@@ -147,22 +150,63 @@ def get_products(request):
                     except RequirementPriority.DoesNotExist:
                         pass  # Skip invalid requirement IDs
             
+            # Gather tags for response
+            tags_list = []
+            for pt in product.producttag_set.all():
+                tags_list.append(pt.tag.id)
+
             # Construct response
             return JsonResponse({
                 'success': True,
-                'product_id': product.id,
-                'name': product.name
+                'id': product.id,
+                'name': product.name,
+                'tagIds': tags_list if tags_list else None
             }, status=201)
             
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
+    elif request.method == 'PUT':
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            product_id = data.get('id')
+            name = data.get('name')
+            description = data.get('description')
+
+            if not product_id:
+                return JsonResponse({'error': 'Product ID is required'}, status=400)
+            
+            try:
+                product = Product.objects.get(id=product_id)
+            except Product.DoesNotExist:
+                return JsonResponse({'error': 'Product not found'}, status=404)
+            
+            if name:
+                product.name = name
+            if description is not None:
+                product.description = description
+            
+            product.save()
+            
+            return JsonResponse({
+                'success': True,
+                'id': product.id,
+                'name': product.name,
+                'description': product.description
+            }, status=200)
+        
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
+
 
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 
+########### TAGS ####################
 # http://localhost:8000/api/tags/ 
-def get_tags(request):
+@csrf_exempt
+def handle_tags(request):
+    # GET all tags
     if request.method == 'GET':
         all_tags = Tag.objects.all().values(
             'id',
@@ -172,6 +216,8 @@ def get_tags(request):
         )
         
         return JsonResponse(list(all_tags), safe=False)
+    
+    # POST a new tag
     elif request.method == 'POST':
         try:
             # Get data from request
@@ -202,15 +248,31 @@ def get_tags(request):
                 except Requirement.DoesNotExist:
                     return JsonResponse({'error': 'Requirement not found'}, status=404)
             
-            return JsonResponse({'success': True, 'tag_id': tag.id}, status=201)
+            return JsonResponse({'label': tag.name, 'id': tag.id, 'color': tag.color}, status=201)
 
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
+
     else:    
         return JsonResponse({'error': 'Method not allowed'}, status=405)
 
+@csrf_exempt
+def handle_tag(request, tag_id):
+    if request.method == 'DELETE':
+        try:
+            tag = Tag.objects.get(id=tag_id)
+            tag.delete()
+            return JsonResponse({'success': True}, status=200)
+        except Tag.DoesNotExist:
+            return JsonResponse({'error': 'Tag not found'}, status=404)
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
 # http://localhost:8000/api/requirements/
+
+
+################ REQUIREMENTS #################
+@csrf_exempt
 def get_requirements(request):
+    # Fetch all requirements
     if request.method == 'GET':
         # Prefetch related data
         requirements = RequirementProduct.objects.select_related(
@@ -236,26 +298,35 @@ def get_requirements(request):
             })
         
         return JsonResponse(result, safe=False)
+    
+    # Post a new requirement
     elif request.method == 'POST':
         try:
             data = json.loads(request.body.decode('utf-8'))
-            priority_id = data.get('priority')
+            importance = data.get('importance')
             title = data.get('title', 'untitled')
             description = data.get('description')
             architecture_id = data.get('architecture')
             product_ids = data.get('products')
             tag_ids = data.get('tags')
-            document_ids = data.get('documents')
 
+            importance_validation = ['must', 'should', 'could']
+
+            # TODO: Must dependency logic
             # Validate required fields
-            if not priority_id:
-                return JsonResponse({'error': 'Priority is required'}, status=400)
+            if not importance:
+                return JsonResponse({'error': 'Importance is required'}, status=400)
             
+            if importance.lower() not in importance_validation:
+                return JsonResponse({'error': 'Invalid importance value'}, status=400)
             try:
-                priority = Priority.objects.get(id=priority_id)
+
+                importance = importance.lower()
+                importance = Priority.objects.get(name=importance)
+                
             except Priority.DoesNotExist:
-                return JsonResponse({'error': 'Priority not found'}, status=404)
-            
+                return JsonResponse({'error': 'Importance not found'}, status=404)
+
             # Handle optional architecture
             architecture = None
             if architecture_id:
@@ -266,7 +337,7 @@ def get_requirements(request):
             
             # Create the requirement
             requirement = RequirementPriority.objects.create(
-                priority=priority,
+                priority=importance,
                 title=title,
                 description=description if description else None,
                 architecture=architecture
@@ -274,8 +345,8 @@ def get_requirements(request):
             
             # Handle products if provided
             if product_ids:
-                product_id_list = [pid.strip() for pid in product_ids.split(',')]
-                for product_id in product_id_list:
+                #product_id_list = [pid.strip() for pid in product_ids.split(',')]
+                for product_id in product_ids:
                     try:
                         product = Product.objects.get(id=product_id)
                         RequirementProduct.objects.create(
@@ -287,8 +358,8 @@ def get_requirements(request):
             
             # Handle tags if provided
             if tag_ids:
-                tag_id_list = [tid.strip() for tid in tag_ids.split(',')]
-                for tag_id in tag_id_list:
+                #tag_id_list = [tid.strip() for tid in tag_ids.split(',')]
+                for tag_id in tag_ids:
                     try:
                         tag = Tag.objects.get(id=tag_id)
                         RequirementPriorityTag.objects.create(
@@ -298,32 +369,65 @@ def get_requirements(request):
                     except Tag.DoesNotExist:
                         pass
             
-            # Handle documents if provided
-            if document_ids:
-                doc_id_list = [did.strip() for did in document_ids.split(',')]
-                for doc_id in doc_id_list:
-                    try:
-                        document = Document.objects.get(id=doc_id)
-                        RequirementPriorityDocument.objects.create(
-                            requirementPriority=requirement,
-                            document=document
-                        )
-                    except Document.DoesNotExist:
-                        pass
-            
             return JsonResponse({
                 'success': True,
-                'requirement_id': requirement.id,
-                'title': requirement.title
+                'id': requirement.id,
+                'importance': importance.name,
+                'title': requirement.title,
+                'description': requirement.description,
+                'architecture': requirement.architecture.pk if requirement.architecture else None,
+                'products': product_ids,
+                'tags': tag_ids
             }, status=201)
             
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
-    
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    elif request.method == 'PUT':
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            requirement_id = data.get('id')
+            importance = data.get('importance')
+            title = data.get('title')
+            description = data.get('description')
+
+            if not requirement_id:
+                return JsonResponse({'error': 'Requirement ID is required'}, status=400)
+            
+            try:
+                requirement = RequirementPriority.objects.get(id=requirement_id)
+            except RequirementPriority.DoesNotExist:
+                return JsonResponse({'error': 'Requirement not found'}, status=404)
+            
+            if importance:
+                try:
+                    priority = Priority.objects.get(name=importance.lower())
+                    requirement.priority = priority
+                except Priority.DoesNotExist:
+                    return JsonResponse({'error': 'Importance not found'}, status=404)
+            
+            if title:
+                requirement.title = title
+            if description is not None:
+                requirement.description = description
+            
+            requirement.save()
+            
+            return JsonResponse({
+                'success': True,
+                'id': requirement.id,
+                'importance': requirement.priority.name,
+                'title': requirement.title,
+                'description': requirement.description
+            }, status=200)
+        
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 # http://localhost:8000/api/requirement/{prod_id}/
-def get_requirement(request, prod_id):
+def get_requirement_from_prod(request, prod_id):
     # Filter Req by product ID in the URL
 
     requirements = RequirementProduct.objects.filter(product_id=prod_id).select_related(
@@ -350,55 +454,154 @@ def get_requirement(request, prod_id):
     
     return JsonResponse(result, safe=False)
 
+
+########### ARCHITECTURES ################
+
 # http://localhost:8000/api/architectures/
+@csrf_exempt
 def get_architectures(request):
-    all_architectures = Architecture.objects.all().prefetch_related(
-        'architecturetag_set__tag',
-        'architecturedocument_set__document',
-        'requirementpriority_set', 
-        'requirementpriority_set__requirementproduct_set__product'
-    )
-    result_list = []
+
+    if request.method == 'GET':
+        all_architectures = Architecture.objects.all().prefetch_related(
+            'architecturetag_set__tag',
+            'architecturedocument_set__document',
+            'requirementpriority_set', 
+            'requirementpriority_set__requirementproduct_set__product'
+        )
+        result_list = []
+        
+        for architecture in all_architectures:
+            tags_ids = [
+                at.tag.id 
+                for at in architecture.architecturetag_set.all()
+            ]
+
+            attachments = [
+                ad.document.name 
+                for ad in architecture.architecturedocument_set.all()
+            ]
+            
+            # Requirements and Products (Complex traversal loop)
+            requirement_ids = set()
+            product_ids = set()
+
+            for req_priority in architecture.requirementpriority_set.all():
+                requirement_ids.add(req_priority.id)
+
+                # Loop through the products linked to that specific requirement
+                for req_prod in req_priority.requirementproduct_set.all():
+                    product_ids.add(req_prod.product.id)
+
+            # Build Final Object
+            architecture_data = {
+                'id': architecture.id,
+                'importance': "ARCHITECTURE",
+                'title': architecture.name,
+                'description': architecture.description,
+                'tagsIds': list(tags_ids),
+                'attachments': attachments if attachments else None,
+                'productIds': list(product_ids),
+                'requirementIds': list(requirement_ids),
+            }
+            
+            result_list.append(architecture_data)
+
+        return JsonResponse(result_list, safe=False)
     
-    for architecture in all_architectures:
-        tags_ids = [
-            at.tag.id 
-            for at in architecture.architecturetag_set.all()
-        ]
+    # Create a new Architecture
+    elif request.method == 'POST':
 
-        attachments = [
-            ad.document.name 
-            for ad in architecture.architecturedocument_set.all()
-        ]
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            name = data.get('name')
+            description = data.get('description')
+            tag_ids = data.get('tags')
+            document_ids = data.get('documents')
+            requirement_ids = data.get('requirementIds')
+
+            if not name:
+                return JsonResponse({'error': 'Name is required'}, status=400)
+            
+            # Create Architecture
+            architecture = Architecture.objects.create(
+                name=name,
+                description=description if description else None
+            )
+            
+            # Handle tags
+            if tag_ids:
+                for tag_id in tag_ids:
+                    try:
+                        tag = Tag.objects.get(id=tag_id)
+                        ArchitectureTag.objects.create(architecture=architecture, tag=tag)
+                    except Tag.DoesNotExist:
+                        pass
+            
+            # Handle documents
+            if document_ids:
+                for doc_id in document_ids:
+                    try:
+                        document = Document.objects.get(id=doc_id)
+                        ArchitectureDocument.objects.create(architecture=architecture, document=document)
+                    except Document.DoesNotExist:
+                        pass
+            
+            # Handle requirement
+            if requirement_ids:
+                for req_id in requirement_ids:
+                    try:
+                        requirement = RequirementPriority.objects.get(id=req_id)
+                        requirement.architecture = architecture
+                        requirement.save()
+                    except RequirementPriority.DoesNotExist:
+                        return JsonResponse({'error': 'Requirement not found'}, status=404)
+                
+            return JsonResponse(
+                                {'success': True, 
+                                'id': architecture.id, 
+                                'name': name, 
+                                'description': description,
+                                'tags': tag_ids,
+                                'documents': document_ids, "requirementIds": requirement_ids}, status=201)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
+    
+    elif request.method == 'PUT':
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            architecture_id = data.get('id')
+            name = data.get('name')
+            description = data.get('description')
+
+            if not architecture_id:
+                return JsonResponse({'error': 'Architecture ID is required'}, status=400)
+            
+            try:
+                architecture = Architecture.objects.get(id=architecture_id)
+            except Architecture.DoesNotExist:
+                return JsonResponse({'error': 'Architecture not found'}, status=404)
+            
+            if name:
+                architecture.name = name
+            if description is not None:
+                architecture.description = description
+            
+            architecture.save()
+            
+            return JsonResponse({
+                'success': True,
+                'id': architecture.id,
+                'name': architecture.name,
+                'description': architecture.description
+            }, status=200)
         
-        # Requirements and Products (Complex traversal loop)
-        requirement_ids = set()
-        product_ids = set()
-
-        for req_priority in architecture.requirementpriority_set.all():
-            requirement_ids.add(req_priority.id)
-
-            # Loop through the products linked to that specific requirement
-            for req_prod in req_priority.requirementproduct_set.all():
-                product_ids.add(req_prod.product.id)
-
-        # Build Final Object
-        architecture_data = {
-            'id': architecture.id,
-            'importance': "ARCHITECTURE",
-            'title': architecture.name,
-            'description': architecture.description,
-            'tagsIds': list(tags_ids),
-            'attachments': attachments if attachments else None,
-            'productIds': list(product_ids),
-            'requirementIds': list(requirement_ids),
-        }
-        
-        result_list.append(architecture_data)
-
-    return JsonResponse(result_list, safe=False)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 # http://localhost:8000/api/architecture/{arch_id}/
+@csrf_exempt
 def get_architecture(request, arch_id):
     """expected format
     
@@ -460,7 +663,9 @@ def get_architecture(request, arch_id):
 
     return JsonResponse(result, safe=False)
 
+
 # http://localhost:8000/api/architectures/product/{prod_id}/
+@csrf_exempt
 def get_architectures_by_product(request, prod_id):
     architectures = Architecture.objects.filter(
         requirementpriority__requirementproduct__product_id=prod_id
@@ -508,9 +713,10 @@ def get_architectures_by_product(request, prod_id):
 
     return JsonResponse(result_list, safe=False)
 
-# http://localhost:8000/api/documents/{doc_id}/
-def get_document(request, doc_id):
-    document = Document.objects.filter(id=doc_id).first()
+# http://localhost:8000/api/documents/{doc_name}/
+@csrf_exempt
+def get_document(request, doc_name):
+    document = Document.objects.filter(name=doc_name).first()
     if not document:
         return JsonResponse({"error": "Document not found"}, status=404)
     
@@ -522,237 +728,11 @@ def get_document(request, doc_id):
     
     return JsonResponse(result, safe=False)
 
-@csrf_exempt
-def post_tag(request):
-    """ Expects 'name', 'color',  'product :<int> can be null', 'requirement: int can be null' """
-    if request.method == 'POST':
-        try:
-            # Get data from request
-            data = json.loads(request.body.decode('utf-8'))
+############################## LINKING LOGIC ################################
 
-            name = data.get('name')
-            color = data.get('color')
-            product_id = data.get('product')
-            requirement_id = data.get('requirement')
-            
-            if not name:
-                return JsonResponse({'error': 'Name is required'}, status=400)
-            
-            # Create Tag
-            tag = Tag.objects.create(name=name, color=color)
-            
-            if product_id:
-                try:
-                    product = Product.objects.get(id=product_id)
-                    ProductTag.objects.create(product=product, tag=tag)
-                except Product.DoesNotExist:
-                    return JsonResponse({'error': 'Product not found'}, status=404)
-            
-            if requirement_id:
-                try:
-                    requirement = Requirement.objects.get(id=requirement_id)
-                    RequirementPriorityTag.objects.create(requirement=requirement, tag=tag)
-                except Requirement.DoesNotExist:
-                    return JsonResponse({'error': 'Requirement not found'}, status=404)
-            
-            return JsonResponse({'success': True, 'tag_id': tag.id}, status=201)
-            
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
-    
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
 
-@csrf_exempt
-def post_product(request):
-    """
-    Creates a Product with optional tags
-    Expects: 'name' (required), 'description' (optional), 'tags' (optional, list of tag ids)
-    """
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body.decode('utf-8'))
-            name = data.get('name')
-            description = data.get('description')
-            tag_ids = data.get('tags')  # List like ["1,2,3"]
-            
-            if not name:
-                return JsonResponse({'error': 'Name is required'}, status=400)
-            
-            # Create product
-            product = Product.objects.create(
-                name=name,
-                description=description if description else None
-            )
-            
-            # Handle tags if given
-            if tag_ids:
-                #tag_id_list = [tid.strip() for tid in tag_ids.split(',')]
-                for tag_id in tag_ids:
-                    try:
-                        tag = Tag.objects.get(id=tag_id)
-                        ProductTag.objects.create(product=product, tag=tag)
-                    except Tag.DoesNotExist:
-                        pass  # Skip invalid tag IDs
-            
-            return JsonResponse({
-                'success': True,
-                'product_id': product.id,
-                'name': product.name
-            }, status=201)
-            
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
-    
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
 
-@csrf_exempt
-def post_requirement(request):
-    """
-    Expects: 
-    - 'priority' (required, Priority ID)
-    - 'title' (optional, defaults to 'untitled')
-    - 'description' (optional)
-    - 'architecture' (optional, Architecture ID or Null)
-    - 'products' (optional, list of Product IDs)
-    - 'tags' (optional, list of Tag IDs)
 
-    """
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body.decode('utf-8'))
-            importance = data.get('importance')
-            title = data.get('title', 'untitled')
-            description = data.get('description')
-            architecture_id = data.get('architecture')
-            product_ids = data.get('products')
-            tag_ids = data.get('tags')
-
-            importance_validation = ['must', 'should', 'could']
-
-            # Validate required fields
-            if not importance:
-                return JsonResponse({'error': 'Importance is required'}, status=400)
-            
-            if importance.lower() not in importance_validation:
-                return JsonResponse({'error': 'Invalid importance value'}, status=400)
-            try:
-
-                importance = importance.lower()
-                importance = Priority.objects.get(name=importance)
-                
-            except Priority.DoesNotExist:
-                return JsonResponse({'error': 'Importance not found'}, status=404)
-
-            # Handle optional architecture
-            architecture = None
-            if architecture_id:
-                try:
-                    architecture = Architecture.objects.get(id=architecture_id)
-                except Architecture.DoesNotExist:
-                    return JsonResponse({'error': 'Architecture not found'}, status=404)
-            
-            # Create the requirement
-            requirement = RequirementPriority.objects.create(
-                priority=importance,
-                title=title,
-                description=description if description else None,
-                architecture=architecture
-            )
-            
-            # Handle products if provided
-            if product_ids:
-                #product_id_list = [pid.strip() for pid in product_ids.split(',')]
-                for product_id in product_ids:
-                    try:
-                        product = Product.objects.get(id=product_id)
-                        RequirementProduct.objects.create(
-                            product=product,
-                            requirement=requirement
-                        )
-                    except Product.DoesNotExist:
-                        pass
-            
-            # Handle tags if provided
-            if tag_ids:
-                #tag_id_list = [tid.strip() for tid in tag_ids.split(',')]
-                for tag_id in tag_ids:
-                    try:
-                        tag = Tag.objects.get(id=tag_id)
-                        RequirementPriorityTag.objects.create(
-                            tag=tag,
-                            requirementPriority=requirement
-                        )
-                    except Tag.DoesNotExist:
-                        pass
-            
-            return JsonResponse({
-                'success': True,
-                'requirement_id': requirement.id,
-                'title': requirement.title
-            }, status=201)
-            
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
-    
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
-
-def post_architecture(request):
-    """
-    Expects:
-    
-    - 'name',  
-    - 'description', 
-    - 'tags' (list of tag ids), 
-    - 'documents' (list of document ids)
-    - 'requirement': id
-    """
-    try:
-        data = json.loads(request.body.decode('utf-8'))
-        name = data.get('name')
-        description = data.get('description')
-        tag_ids = data.get('tags')
-        document_ids = data.get('documents')
-        requirement_id = data.get('requirement')
-
-        if not name:
-            return JsonResponse({'error': 'Name is required'}, status=400)
-        
-        # Create Architecture
-        architecture = Architecture.objects.create(
-            name=name,
-            description=description if description else None
-        )
-        
-        # Handle tags
-        if tag_ids:
-            for tag_id in tag_ids:
-                try:
-                    tag = Tag.objects.get(id=tag_id)
-                    ArchitectureTag.objects.create(architecture=architecture, tag=tag)
-                except Tag.DoesNotExist:
-                    pass
-        
-        # Handle documents
-        if document_ids:
-            for doc_id in document_ids:
-                try:
-                    document = Document.objects.get(id=doc_id)
-                    ArchitectureDocument.objects.create(architecture=architecture, document=document)
-                except Document.DoesNotExist:
-                    pass
-        
-        # Handle requirement
-        if requirement_id:
-            try:
-                requirement = RequirementPriority.objects.get(id=requirement_id)
-                requirement.architecture = architecture
-                requirement.save()
-            except RequirementPriority.DoesNotExist:
-                return JsonResponse({'error': 'Requirement not found'}, status=404)
-            
-        return JsonResponse({'success': True, 'architecture_id': architecture.id}, status=201)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
 
 """
 docker exec -it crd-hantering-backend-1 uv run python /app/src/manage.py shell
