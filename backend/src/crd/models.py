@@ -76,7 +76,8 @@ class ProductTag(models.Model):
 class RequirementPriorityDocument(models.Model):
     requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
-
+    group_id = models.IntegerField(null=True, blank=True)
+    
     class Meta:
         unique_together = ('requirementPriority', 'document')
 
