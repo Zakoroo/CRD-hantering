@@ -50,7 +50,7 @@ Base URL: `http://localhost:8000/api`
     "importance": "must",
     "title": "User Authentication",
     "description": "Users must be able to login",
-    "attachments": "Auth Architecture",  // Architecture?
+    "attachments": null,  // Alltid Null 
     "tags": ["security", "backend"],
     "productIds": [1, 2]
   }
@@ -74,8 +74,9 @@ Base URL: `http://localhost:8000/api`
     "importance": "must",
     "title": "User Authentication",
     "description": "Users must be able to login",
-    "attachments": "Auth Architecture",(btw ett krav har inte attachments
-                                        men ett krav har en arkitektur som har attachments)
+    "attachments": null,(btw ett krav har inte attachments
+                                        men ett krav har en arkitektur som har attachments
+                                        ,så kmr vi bara skicka null på detta fält)
     "tags": ["security", "backend"],
     "productIds": [1, 2]
   }
@@ -292,10 +293,16 @@ Base URL: `http://localhost:8000/api`
 
 ### CRUD Endpoints Needed (Kanske vi behöver CRUD operationer på Dokument(attachments) också?)
 
-**Edit/Update Endpoints:** (Redigera i views.py funktionen)
+**Edit/Update Endpoints:** 
+
+För Updates endpoints borde Request och Response strukturen vara samma som deras POST ekvivalent (men man måste ange ID i URL:en som nedan)
+
+
 - PUT /api/products/{id}/ - Update product
 - PUT /api/architectures/{id}/ - Update architecture  
 - PUT /api/requirements/{id}/ - Update requirement
+
+
 
 **Delete** (Delete endpoints borde skapas automatisk av DRF så behövs inte göra nåt (dock har jag inte testat))
 - Delete /api/products/{id}/ - Update product

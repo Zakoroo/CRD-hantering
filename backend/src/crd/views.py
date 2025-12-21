@@ -820,7 +820,6 @@ def get_document(request, doc_name):
 
 
 
-
 """
 docker exec -it crd-hantering-backend-1 uv run python /app/src/manage.py shell
 
