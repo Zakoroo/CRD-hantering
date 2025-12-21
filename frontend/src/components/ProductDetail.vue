@@ -93,7 +93,7 @@
   <ConfirmDialog
     :open="showDeleteConfirm"
     title="Delete Product"
-    :message="`Are you sure you want to delete: '${draftName}'?`"
+    :message="deleteMessage"
     warning="This action cannot be undone."
     confirmText="DELETE"
     cancelText="CANCEL"
@@ -138,6 +138,11 @@ const draftTags = ref("");
 const product = computed(() =>
   productStore.products.find(p => p.id === Number(props.productId))
 );
+
+const deleteMessage = computed(() => {
+  return `Are you sure you want to delete:
+'${draftName.value}'?`;
+});
 
 // När produkten ändras, uppdatera draft-data
 watch(
