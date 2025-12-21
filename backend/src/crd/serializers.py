@@ -7,12 +7,10 @@ class TagSerializer(serializers.ModelSerializer):
         model = Tag
         fields = ['id', 'name']
 
-
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ['id', 'title']
-
 
 class RequirementSerializer(serializers.ModelSerializer):
     productIds =  serializers.PrimaryKeyRelatedField(
