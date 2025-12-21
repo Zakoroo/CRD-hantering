@@ -88,7 +88,7 @@ class ArchitectureDocumentSerializer(serializers.ModelSerializer):
         fields = '__all__'
  """
 
-# serializers.py
+
 from rest_framework import serializers
 from rest_framework.response import Response
 from .models import (
@@ -186,6 +186,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class RequirementSerializer(serializers.ModelSerializer):
+    groupId = serializers.IntegerField(required=False, allow_null=True)
     importance = serializers.CharField(write_only=True, required=True)
     products = serializers.ListField(
         child=serializers.IntegerField(),
@@ -202,13 +203,14 @@ class RequirementSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = RequirementPriority
-        fields = ['id', 'importance', 'title', 'description', 'architecture', 'products', 'tags']
+        fields = ['id','groupId', 'importance', 'title', 'description', 'architecture', 'products', 'tags']
     
     # Create method to create RequirementPriority object in the database (Including Join tables)
     def create(self, validated_data):
         importance = validated_data.pop('importance')
         product_ids = validated_data.pop('products', [])
         tag_ids = validated_data.pop('tags', [])
+        group_id = validated_data.pop('groupId', None)
         architecture_id = validated_data.pop('architecture', None)
         
         title = validated_data.get('title', 'untitled')
@@ -216,20 +218,26 @@ class RequirementSerializer(serializers.ModelSerializer):
         
         importance_validation = ['must', 'should', 'could']
         
-        # Validate required fields - YOUR EXACT LOGIC
+        # Validate required fields
         if not importance:
             raise serializers.ValidationError({'importance': 'Importance is required'})
         
         if importance.lower() not in importance_validation:
             raise serializers.ValidationError({'importance': 'Invalid importance value'})
-        
+         
+        # There can only max 3 requirements with same group id
+        if group_id is not None:
+            count = RequirementProduct.objects.filter(group_id=group_id).count()
+            if count >= 3:
+                raise serializers.ValidationError({'groupId': 'Maximum of 3 requirements allowed with the same groupId'})
+
         try:
             importance = importance.lower()
             importance_obj = Priority.objects.get(name=importance)
         except Priority.DoesNotExist:
             raise serializers.ValidationError({'importance': 'Importance not found'})
         
-        # Handle optional architecture - YOUR EXACT LOGIC
+        # Handle optional architecture
         architecture = None
         if architecture_id:
             try:
@@ -237,7 +245,7 @@ class RequirementSerializer(serializers.ModelSerializer):
             except Architecture.DoesNotExist:
                 raise serializers.ValidationError({'architecture': 'Architecture not found'})
         
-        # Create the requirement - YOUR EXACT LOGIC
+        # Create the requirement
         requirement = RequirementPriority.objects.create(
             priority=importance_obj,
             title=title,
@@ -245,14 +253,16 @@ class RequirementSerializer(serializers.ModelSerializer):
             architecture=architecture
         )
         
-        # Handle products - YOUR EXACT LOGIC
+        
+        # Handle products
         if product_ids:
             for product_id in product_ids:
                 try:
                     product = Product.objects.get(id=product_id)
                     RequirementProduct.objects.create(
                         product=product,
-                        requirement=requirement
+                        requirement=requirement,
+                        group_id=group_id if group_id is not None else None
                     )
                 except Product.DoesNotExist:
                     pass
@@ -273,11 +283,12 @@ class RequirementSerializer(serializers.ModelSerializer):
     
     # Update method to update RequirementPriority object in the database (Including Join tables)
     def update(self, instance, validated_data):
+
         importance = validated_data.pop('importance', None)
         product_ids = validated_data.pop('products', None)
         tag_ids = validated_data.pop('tags', None)
         architecture_id = validated_data.pop('architecture', None)
-        
+        group_id = validated_data.pop('groupId', None)
         # Update importance
         if importance:
             try:
@@ -291,7 +302,7 @@ class RequirementSerializer(serializers.ModelSerializer):
             instance.title = validated_data['title']
         if 'description' in validated_data:
             instance.description = validated_data['description']
-        
+
         # Update architecture
         if architecture_id is not None:
             if architecture_id:
@@ -313,7 +324,8 @@ class RequirementSerializer(serializers.ModelSerializer):
                     product = Product.objects.get(id=product_id)
                     RequirementProduct.objects.create(
                         product=product,
-                        requirement=instance
+                        requirement=instance,
+                        group_id=group_id if group_id is not None else None
                     )
                 except Product.DoesNotExist:
                     pass
@@ -333,7 +345,7 @@ class RequirementSerializer(serializers.ModelSerializer):
         
         return instance
 
-
+# For creating and updating Architecture with (Including Join tables)
 class ArchitectureSerializer(serializers.ModelSerializer):
     tags = serializers.ListField(
         child=serializers.IntegerField(),
@@ -366,13 +378,13 @@ class ArchitectureSerializer(serializers.ModelSerializer):
         if not name:
             raise serializers.ValidationError({'name': 'Name is required'})
         
-        # Create Architecture - YOUR EXACT LOGIC
+        # Create Architecture
         architecture = Architecture.objects.create(
             name=name,
             description=description if description else None
         )
         
-        # Handle tags - YOUR EXACT LOGIC
+        # Handle tags if provided
         if tag_ids:
             for tag_id in tag_ids:
                 try:
@@ -381,7 +393,7 @@ class ArchitectureSerializer(serializers.ModelSerializer):
                 except Tag.DoesNotExist:
                     pass
         
-        # Handle documents - YOUR EXACT LOGIC
+        # Handle documents if provided
         if document_ids:
             for doc_id in document_ids:
                 try:
@@ -390,7 +402,7 @@ class ArchitectureSerializer(serializers.ModelSerializer):
                 except Document.DoesNotExist:
                     pass
         
-        # Handle requirements - YOUR EXACT LOGIC
+        # Handle requirements if provided
         if requirement_ids:
             for req_id in requirement_ids:
                 try:
@@ -404,7 +416,7 @@ class ArchitectureSerializer(serializers.ModelSerializer):
     
     def update(self, instance, validated_data):
         tag_ids = validated_data.pop('tags', None)
-        document_ids = validated_data.pop('documents', None)
+        document_ids = validated_data.pop('attachments', None)
         requirement_ids = validated_data.pop('requirementIds', None)
         
         # Update basic fields
@@ -423,7 +435,7 @@ class ArchitectureSerializer(serializers.ModelSerializer):
                     tag = Tag.objects.get(id=tag_id)
                     ArchitectureTag.objects.create(architecture=instance, tag=tag)
                 except Tag.DoesNotExist:
-                    pass
+                    pass # Handle error
         
         # Replace documents if provided
         if document_ids is not None:

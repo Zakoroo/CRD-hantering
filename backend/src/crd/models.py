@@ -48,9 +48,10 @@ class RequirementPriority(models.Model):
 class RequirementProduct(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     requirement = models.ForeignKey(RequirementPriority,on_delete=models.CASCADE)
-    
-    def __str__(self):
-        return ""
+    group_id = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ('requirement', 'group_id')
 
 
 class Requirement(models.Model):
@@ -76,7 +77,7 @@ class ProductTag(models.Model):
 class RequirementPriorityDocument(models.Model):
     requirementPriority = models.ForeignKey(RequirementPriority, on_delete=models.CASCADE)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
-    group_id = models.IntegerField(null=True, blank=True)
+    
     
     class Meta:
         unique_together = ('requirementPriority', 'document')

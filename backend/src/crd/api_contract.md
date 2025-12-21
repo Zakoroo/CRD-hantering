@@ -60,7 +60,7 @@ Base URL: `http://localhost:8000/api`
 ---
 
 ### 4. Get Requirements by Product ID
-**Endpoint:** `GET /requirement/{prod_id}/`
+**Endpoint:** `GET /products/{prod_id}/requirements/ `
 
 **URL Parameters:**
 - `prod_id` (integer) - Product ID
@@ -106,7 +106,7 @@ Base URL: `http://localhost:8000/api`
 ---
 
 ### 6. Get Architecture by Product ID
-**Endpoint:** `GET /architecture/{prod_id}/`
+**Endpoint:** `GET products/<int:prod_id>/architectures`
 
 **URL Parameters:**
 - `prod_id` (integer) - Product ID
@@ -196,6 +196,7 @@ Base URL: `http://localhost:8000/api`
   "description": "iOS and Android app",  // Required - Product description  
   "tags": [1, 2],                    // Optional - Tag IDs  
   "requirements": [3,2]             // Optional - Requirement IDs  
+  
 }
 ```
 
@@ -223,9 +224,14 @@ Base URL: `http://localhost:8000/api`
   "description": "Login system",  // Optional - Description  
   "architecture": 1,              // Optional - Architecture ID  
   "products": [1, 2],             // Optional - Product IDs  
-  "tags": [1]                     // Optional - Tag IDs  
+  "tags": [1] ,                    // Optional - Tag IDs  
+  "groupId": 2,                 // 
+
 }
 ```
+// Antagande angående requirements:
+- Frontend ska skicka groupId när en krav ska skapas
+- Samma krav kan dyka upp fler gånger men med olika gruppId
 
 **Success Response (201):**
 ```json
@@ -250,7 +256,7 @@ Base URL: `http://localhost:8000/api`
     "name" : "Monolith",  
     "description" : "BLa bla", 
     "tags" : [1,2,3],           // Optional (list of tag ids), 
-    "documents" :[5,6],         // Optional (list of document ids)
+    "attachments" :[5,6],         // Optional (list of document (attachment) ids)
     "requirementIds": [3,2]          // Optional (list of req its connected to)
 }
 ```
@@ -261,10 +267,10 @@ Base URL: `http://localhost:8000/api`
 {
   "success": true, 
     "id": "architecture.id", 
-    "name": "name", 
-    "description": "description",
+    "name": "Monolith", 
+    "description": "BLa bla",
     "tags": [1,2,3],
-    "documents": [5,6],
+    "attachments": [5,6],           // SKA FIX Så att det returnerar namet och inte ID
     "requirementIds": [3,4]
 }
 ```
@@ -284,26 +290,15 @@ Base URL: `http://localhost:8000/api`
 
 ## TO DO
 
-### CRUD Endpoints Needed
+### CRUD Endpoints Needed (Kanske vi behöver CRUD operationer på Dokument(attachments) också?)
 
-**Edit/Update Endpoints:**
+**Edit/Update Endpoints:** (Redigera i views.py funktionen)
 - PUT /api/products/{id}/ - Update product
 - PUT /api/architectures/{id}/ - Update architecture  
 - PUT /api/requirements/{id}/ - Update requirement
 
-**Delete**
+**Delete** (Delete endpoints borde skapas automatisk av DRF så behövs inte göra nåt (dock har jag inte testat))
 - Delete /api/products/{id}/ - Update product
 - Delete /api/architectures/{id}/ - Update architecture  
 - Delete /api/requirements/{id}/ - Update requirement
-
-
-**Linking Endpoints (Join Tables):** (Can use our viewset, and serializers)
-- POST /api/products/{id}/tags/ - Link tag to product
-- DELETE /api/products/{id}/tags/{tag_id}/ - Unlink tag from product
-- POST /api/products/{id}/requirements/ - Link requirement to product
-- DELETE /api/products/{id}/requirements/{req_id}/ - Unlink requirement from product
-- POST /api/architectures/{id}/tags/ - Link tag to architecture
-- DELETE /api/architectures/{id}/tags/{tag_id}/ - Unlink tag from architecture
-- POST /api/requirements/{id}/tags/ - Link tag to requirement
-- DELETE /api/requirements/{id}/tags/{tag_id}/ - Unlink tag from requirement
 

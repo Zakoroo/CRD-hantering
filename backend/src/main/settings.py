@@ -47,7 +47,7 @@ INSTALLED_APPS = [
 
     # local apps
     'crd',
-
+    'drf_yasg',
     # third parties
     'channels',
     'rest_framework',
@@ -62,6 +62,15 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'main',
 ]
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",  # <-- gör Swagger publikt
+    ],
+}
 
 MIDDLEWARE = [
     # for cors security
