@@ -30,26 +30,19 @@ class TaggedEntity(models.Model):
         return self.title
 
 
-class Architecture(TaggedEntity):
-    pass
-
-
 class Product(TaggedEntity):
     pass
 
 
 class Requirement(TaggedEntity):
-    pass
+    IMPORTANCE_CHOICES = [
+        ('MUST', 'Must'),
+        ('SHOULD', 'Should'),
+        ('COULD', 'Could'),
+        ('ARCHITECTURE', 'Architecture'),
+    ]
 
-
-class RequirementGroup(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='requirement_groups')
-    must = models.ForeignKey(Requirement, on_delete=models.SET_NULL, null=True, blank=True, related_name='as_must')
-    should = models.ForeignKey(Requirement, on_delete=models.SET_NULL, null=True, blank=True, related_name='as_should')
-    could = models.ForeignKey(Requirement, on_delete=models.SET_NULL, null=True, blank=True, related_name='as_could')
-    
-    def __str__(self):
-        m = self.must.title if self.must else "-"
-        s = self.should.title if self.should else "-"
-        c = self.could.title if self.could else "-"
-        return f"{self.product.title} Row: {m}; {s}; {c};"
+    importance = models.CharField(max_length=20, choices=IMPORTANCE_CHOICES, default='MUST')
+    products = models.ManyToManyField(Product, related_name='requirement', blank=True)
+    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL)
+    groupId = models.IntegerField(null=True, blank=True)
