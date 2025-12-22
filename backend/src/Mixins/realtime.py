@@ -34,11 +34,11 @@ class RealtimeViewMixin:
 
     # These methods automatically hook into Django REST Framework's logic
     def perform_create(self, serializer):
-        instance = serializer.save()
+        serializer.save()
         self._broadcast('create', serializer.data)
     
     def perform_update(self, serializer):
-        instance = serializer.save()
+        serializer.save()
         self._broadcast('update', serializer.data)
 
     def perform_destroy(self, instance):

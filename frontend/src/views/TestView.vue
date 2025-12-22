@@ -1,379 +1,325 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
 
-// --- State ---
-const products = ref([])
-const tags = ref([])
-const productTags = ref([]) 
-const activeFilterTagId = ref(null)
-
-// --- Forms ---
-const newProductName = ref('')
-const newTagName = ref('')
-const selectedProductForLink = ref(null)
-const selectedTagForLink = ref(null)
-
+// --- CONFIGURATION ---
 const server = window.location.hostname
 const API_BASE = `http://${server}:8000/api`
+// Note: 'ws://' for local, 'wss://' for production
 const WS_URL = `ws://${server}:8000/ws/gateway/`
 
-// --- Computed ---
-const filteredProducts = computed(() => {
-  if (!activeFilterTagId.value) return products.value
-  const matchingLinks = productTags.value.filter(pt => pt.tag === activeFilterTagId.value)
-  const productIds = matchingLinks.map(pt => pt.product)
-  return products.value.filter(p => productIds.includes(p.id))
+// --- STATE ---
+const connectionStatus = ref('Disconnected') // Visual indicator
+const products = ref([])
+const tags = ref([])
+const requirements = ref([])
+
+// --- FORMS ---
+const productForm = ref({ title: '' })
+const tagForm = ref({ name: '', color: '#3b82f6' })
+const reqForm = ref({ 
+  title: '', 
+  importance: 'MUST', 
+  productIds: [], 
+  tagsIds: [] 
 })
 
-// --- WebSocket ---
+let socket = null
+let reconnectInterval = null
+
+// --- LIFECYCLE ---
 onMounted(() => {
-  fetchAllData()
-  setupWebSocket()
+  fetchInitialData()
+  connectWebSocket()
 })
 
-function setupWebSocket() {
-  const socket = new WebSocket(WS_URL)
+onUnmounted(() => {
+  if (socket) socket.close()
+  if (reconnectInterval) clearInterval(reconnectInterval)
+})
+
+// --- 1. API: INITIAL FETCH ---
+async function fetchInitialData() {
+  try {
+    const [pRes, tRes, rRes] = await Promise.all([
+      axios.get(`${API_BASE}/products/`),
+      axios.get(`${API_BASE}/tags/`),
+      axios.get(`${API_BASE}/requirements/`)
+    ])
+    products.value = pRes.data
+    tags.value = tRes.data
+    requirements.value = rRes.data
+  } catch (err) {
+    console.error("Failed to fetch initial data:", err)
+  }
+}
+
+// --- 2. WEBSOCKET LOGIC (THE CORE) ---
+function connectWebSocket() {
+  socket = new WebSocket(WS_URL)
 
   socket.onopen = () => {
-    console.log("Connected to Gateway.")
-    const groups = ['products', 'tags', 'producttags']
-    groups.forEach(group => socket.send(JSON.stringify({ command: 'join', group: group })))
+    connectionStatus.value = 'Connected'
+    console.log("🟢 WebSocket Connected")
+    
+    // We must 'join' the groups to receive updates
+    const groups = ['products', 'tags', 'requirements']
+    groups.forEach(group => {
+      socket.send(JSON.stringify({ command: 'join', group: group }))
+    })
   }
 
   socket.onmessage = (event) => {
-    const payload = JSON.parse(event.data).data 
+    // 1. Parse the incoming string
+    const message = JSON.parse(event.data)
+    
+    // 2. Extract the payload (Your backend wraps it in a 'data' key)
+    const payload = message.data || message
+    
+    console.log("📩 Received:", payload) // Debug log
+
+    // 3. Route to correct list
     switch (payload.model) {
-      case 'product': handleUpdate(products, payload); break;
-      case 'tag': handleUpdate(tags, payload); break;
-      case 'producttag': handleUpdate(productTags, payload); break;
+      case 'product': handleRealtimeUpdate(products, payload); break;
+      case 'tag': handleRealtimeUpdate(tags, payload); break;
+      case 'requirement': handleRealtimeUpdate(requirements, payload); break;
     }
   }
-}
 
-function handleUpdate(refArray, { action, data }) {
-  if (action === 'create' && !refArray.value.find(i => i.id === data.id)) {
-    refArray.value.push(data)
-  } else if (action === 'delete') {
-    refArray.value = refArray.value.filter(i => i.id !== data.id)
+  socket.onclose = () => {
+    connectionStatus.value = 'Disconnected'
+    console.log("🔴 WebSocket Disconnected. Reconnecting in 3s...")
+    setTimeout(connectWebSocket, 3000) // Auto-reconnect
+  }
+
+  socket.onerror = (err) => {
+    console.error("WebSocket Error:", err)
+    socket.close()
   }
 }
 
-// --- API Calls ---
-async function fetchAllData() {
-  const [pRes, tRes, ptRes] = await Promise.all([
-    axios.get(`${API_BASE}/products/`),
-    axios.get(`${API_BASE}/tags/`),
-    axios.get(`${API_BASE}/producttags/`)
-  ])
-  products.value = pRes.data
-  tags.value = tRes.data
-  productTags.value = ptRes.data
+// Universal handler for Create/Update/Delete
+function handleRealtimeUpdate(listRef, { action, data }) {
+  if (action === 'create') {
+    // Check if exists to prevent duplicates
+    if (!listRef.value.find(i => i.id === data.id)) {
+      listRef.value.unshift(data)
+    }
+  } else if (action === 'update') {
+    const idx = listRef.value.findIndex(i => i.id === data.id)
+    if (idx !== -1) listRef.value[idx] = data
+  } else if (action === 'delete') {
+    listRef.value = listRef.value.filter(i => i.id !== data.id)
+  }
 }
 
-function createProduct() {
-  if(!newProductName.value) return;
-  axios.post(`${API_BASE}/products/`, { name: newProductName.value })
-  newProductName.value = ''
+// --- 3. ACTIONS (SENDING DATA) ---
+async function createProduct() {
+  if (!productForm.value.title) return
+  await axios.post(`${API_BASE}/products/`, productForm.value)
+  productForm.value.title = ''
 }
 
-function createTag() {
-  if(!newTagName.value) return;
-  // FIX: Generate a pleasing pastel color to satisfy the model requirement
-  const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
-
-  axios.post(`${API_BASE}/tags/`, { 
-    name: newTagName.value,
-    color: randomColor // Sending the color now!
-  })
-  newTagName.value = ''
+async function createTag() {
+  if (!tagForm.value.name) return
+  await axios.post(`${API_BASE}/tags/`, tagForm.value)
+  tagForm.value.name = ''
 }
 
-function linkProductToTag() {
-  if (!selectedProductForLink.value || !selectedTagForLink.value) return
-  axios.post(`${API_BASE}/producttags/`, {
-    product: selectedProductForLink.value,
-    tag: selectedTagForLink.value
-  })
+async function createRequirement() {
+  if (!reqForm.value.title) return
+  await axios.post(`${API_BASE}/requirements/`, reqForm.value)
+  // Reset Title only, keep logic settings
+  reqForm.value.title = ''
 }
 
-function setFilter(tagId) {
-  activeFilterTagId.value = activeFilterTagId.value === tagId ? null : tagId
+async function deleteItem(endpoint, id) {
+  if(!confirm("Delete this item?")) return;
+  await axios.delete(`${API_BASE}/${endpoint}/${id}/`)
 }
 
-// Helper to get tag details for a specific product
-function getProductTags(productId) {
-  const links = productTags.value.filter(pt => pt.product === productId)
-  return links.map(link => tags.value.find(t => t.id === link.tag)).filter(Boolean)
-}
+// Display Helpers
+const getTitles = (ids, list) => ids.map(id => list.find(x => x.id === id)?.title || id).join(', ')
+const getNames = (ids, list) => ids.map(id => list.find(x => x.id === id)?.name || id).join(', ')
 </script>
 
 <template>
-  <div class="dashboard">
-    <header class="app-header">
-      <h1>📦 Inventory<span class="highlight">Flow</span></h1>
-      <div class="status-dot"></div>
-    </header>
+  <div class="container">
+    <div class="header">
+      <h1>CRD Live Demo</h1>
+      <div class="status-badge" :class="connectionStatus.toLowerCase()">
+        <span class="dot">●</span> {{ connectionStatus }}
+      </div>
+    </div>
 
-    <div class="layout-grid">
+    <div class="grid-forms">
       
-      <aside class="sidebar">
-        <div class="control-card">
-          <h3>Create Product</h3>
-          <div class="input-group">
-            <input v-model="newProductName" placeholder="Ex. Wireless Mouse" @keyup.enter="createProduct">
-            <button @click="createProduct" class="btn-primary">+</button>
-          </div>
+      <div class="card">
+        <h3>1. New Product</h3>
+        <div class="input-row">
+          <input v-model="productForm.title" placeholder="e.g. Mobile App" @keyup.enter="createProduct">
+          <button @click="createProduct">Add</button>
         </div>
+      </div>
 
-        <div class="control-card">
-          <h3>Create Tag</h3>
-          <div class="input-group">
-            <input v-model="newTagName" placeholder="Ex. Urgent" @keyup.enter="createTag">
-            <button @click="createTag" class="btn-secondary">+</button>
-          </div>
+      <div class="card">
+        <h3>2. New Tag</h3>
+        <div class="input-row">
+          <input v-model="tagForm.name" placeholder="e.g. High Priority" @keyup.enter="createTag">
+          <input type="color" v-model="tagForm.color" class="color-picker">
+          <button @click="createTag">Add</button>
         </div>
+      </div>
 
-        <div class="control-card">
-          <h3>Link Tags</h3>
-          <div class="stack">
-            <select v-model="selectedProductForLink">
-              <option :value="null">Select Product...</option>
-              <option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }}</option>
+      <div class="card full">
+        <h3>3. New Requirement</h3>
+        <div class="form-stack">
+          <div class="input-row">
+            <input v-model="reqForm.title" placeholder="Requirement Title" class="wide-input">
+            <select v-model="reqForm.importance">
+              <option>MUST</option>
+              <option>SHOULD</option>
+              <option>COULD</option>
+              <option>ARCHITECTURE</option>
             </select>
-            <select v-model="selectedTagForLink">
-              <option :value="null">Select Tag...</option>
-              <option v-for="t in tags" :key="t.id" :value="t.id">{{ t.name }}</option>
-            </select>
-            <button @click="linkProductToTag" class="btn-block" :disabled="!selectedProductForLink || !selectedTagForLink">Link</button>
+            <button class="primary" @click="createRequirement">Create</button>
           </div>
-        </div>
-      </aside>
-
-      <main class="content-area">
-        
-        <div class="filter-bar">
-          <span class="filter-label">Filter:</span>
-          <button 
-            class="filter-pill" 
-            :class="{ active: activeFilterTagId === null }"
-            @click="setFilter(null)"
-          >
-            All
-          </button>
-          <button 
-            v-for="tag in tags" 
-            :key="tag.id" 
-            class="filter-pill"
-            :class="{ active: activeFilterTagId === tag.id }"
-            :style="{ '--tag-color': tag.color }"
-            @click="setFilter(tag.id)"
-          >
-            {{ tag.name }}
-          </button>
-        </div>
-
-        <div class="product-grid">
-          <transition-group name="list">
-            <div v-for="product in filteredProducts" :key="product.id" class="product-card">
-              <div class="card-header">
-                <h2>{{ product.name }}</h2>
-                <span class="id-badge">#{{ product.id }}</span>
-              </div>
-              
-              <div class="tag-container">
-                <span 
-                  v-for="tag in getProductTags(product.id)" 
-                  :key="tag.id" 
-                  class="tag-chip"
-                  :style="{ backgroundColor: tag.color }"
-                >
-                  {{ tag.name }}
-                </span>
-                <span v-if="getProductTags(product.id).length === 0" class="no-tags">No tags</span>
-              </div>
+          
+          <div class="multi-select-row">
+            <div class="col">
+              <label>Link Products:</label>
+              <select multiple v-model="reqForm.productIds" class="multi-box">
+                <option v-for="p in products" :key="p.id" :value="p.id">{{ p.title }}</option>
+              </select>
             </div>
-          </transition-group>
+            <div class="col">
+              <label>Link Tags:</label>
+              <select multiple v-model="reqForm.tagsIds" class="multi-box">
+                <option v-for="t in tags" :key="t.id" :value="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+          </div>
         </div>
-        
-        <div v-if="filteredProducts.length === 0" class="empty-state">
-          No products found matching this filter.
-        </div>
+      </div>
+    </div>
 
-      </main>
+    <hr>
+
+    <div class="data-lists">
+      
+      <div class="list-main">
+        <h2>Requirements List ({{ requirements.length }})</h2>
+        <table>
+          <thead>
+            <tr>
+              <th width="50">ID</th>
+              <th width="80">Group</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Links</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in requirements" :key="r.id">
+              <td>{{ r.id }}</td>
+              <td>{{ r.groupId || '-' }}</td>
+              <td><b>{{ r.title }}</b></td>
+              <td><span class="badge" :class="r.importance">{{ r.importance }}</span></td>
+              <td class="small-text">
+                P: {{ getTitles(r.productIds, products) }}<br>
+                T: {{ getNames(r.tagsIds, tags) }}
+              </td>
+              <td>
+                <button class="danger-btn" @click="deleteItem('requirements', r.id)">×</button>
+              </td>
+            </tr>
+            <tr v-if="requirements.length === 0">
+              <td colspan="6" style="text-align:center; color:#999;">No requirements yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="list-side">
+        <div class="mini-list">
+          <h4>Products</h4>
+          <ul>
+            <li v-for="p in products" :key="p.id">
+              {{ p.title }}
+              <span class="del" @click="deleteItem('products', p.id)">×</span>
+            </li>
+          </ul>
+        </div>
+        <div class="mini-list">
+          <h4>Tags</h4>
+          <ul>
+            <li v-for="t in tags" :key="t.id">
+              <span :style="{color:t.color}">■</span> {{ t.name }}
+              <span class="del" @click="deleteItem('tags', t.id)">×</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Variables & Reset */
-:root {
-  --primary: #3b82f6;
-  --secondary: #10b981;
-  --bg: #f3f4f6;
-  --surface: #ffffff;
-  --text: #1f2937;
-  --border: #e5e7eb;
-}
+/* BASIC RESET & FONT */
+.container { max-width: 1000px; margin: 0 auto; padding: 20px; font-family: 'Segoe UI', sans-serif; color: #333; }
+h1, h2, h3, h4 { margin: 0 0 10px 0; }
+hr { border: 0; border-top: 1px solid #eee; margin: 30px 0; }
 
-.dashboard {
-  font-family: 'Inter', system-ui, sans-serif;
-  background-color: var(--bg);
-  min-height: 100vh;
-  color: var(--text);
-  padding: 20px;
-}
+/* HEADER & STATUS */
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.status-badge { padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9em; }
+.status-badge.connected { background: #d1fae5; color: #065f46; }
+.status-badge.disconnected { background: #fee2e2; color: #991b1b; }
+.dot { margin-right: 5px; }
 
-/* Header */
-.app-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 30px;
-}
-.app-header h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0;
-}
-.highlight { color: var(--primary); }
-.status-dot {
-  width: 10px; height: 10px; background: #22c55e; border-radius: 50%; margin-left: 15px;
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
-}
+/* FORMS GRID */
+.grid-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.card { background: #f9fafb; border: 1px solid #e5e7eb; padding: 15px; border-radius: 8px; }
+.card.full { grid-column: span 2; background: #fff; border-color: #d1d5db; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
-/* Layout */
-.layout-grid {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 30px;
-}
+.input-row { display: flex; gap: 10px; }
+input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 1; }
+.color-picker { flex: 0 0 50px; padding: 2px; height: 35px; }
+.wide-input { flex: 2; }
+.multi-select-row { display: flex; gap: 20px; margin-top: 10px; }
+.col { flex: 1; }
+.multi-box { width: 100%; height: 80px; margin-top: 5px; }
 
-/* Sidebar & Forms */
-.sidebar { display: flex; flex-direction: column; gap: 20px; }
+/* BUTTONS */
+button { cursor: pointer; padding: 8px 15px; border: none; border-radius: 4px; background: #e5e7eb; font-weight: 600; }
+button:hover { background: #d1d5db; }
+button.primary { background: #3b82f6; color: white; }
+button.primary:hover { background: #2563eb; }
+.danger-btn { background: transparent; color: #ef4444; font-size: 1.2em; padding: 0 5px; }
+.danger-btn:hover { background: #fee2e2; }
 
-.control-card {
-  background: var(--surface);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-.control-card h3 {
-  margin-top: 0;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  color: #6b7280;
-  letter-spacing: 0.05em;
-  margin-bottom: 15px;
-}
+/* LISTS & TABLES */
+.data-lists { display: flex; gap: 30px; }
+.list-main { flex: 3; }
+.list-side { flex: 1; display: flex; flex-direction: column; gap: 20px; }
 
-.input-group { display: flex; gap: 8px; }
-.input-group input {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  outline: none;
-}
-.input-group input:focus { border-color: var(--primary); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+th { text-align: left; background: #f3f4f6; padding: 10px; border-bottom: 2px solid #e5e7eb; }
+td { padding: 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+.small-text { font-size: 0.85em; color: #666; line-height: 1.4; }
 
-.stack { display: flex; flex-direction: column; gap: 10px; }
-.stack select {
-  padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: white;
-}
+/* SIDE LISTS */
+.mini-list { background: #f9fafb; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
+.mini-list ul { list-style: none; padding: 0; margin: 0; }
+.mini-list li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #eee; font-size: 0.9em; }
+.del { cursor: pointer; color: #ef4444; font-weight: bold; }
 
-/* Buttons */
-button { cursor: pointer; border: none; font-weight: 600; border-radius: 6px; transition: all 0.2s; }
-.btn-primary { background: var(--primary); color: white; padding: 8px 15px; }
-.btn-primary:hover { background: #2563eb; }
-.btn-secondary { background: var(--secondary); color: white; padding: 8px 15px; }
-.btn-secondary:hover { background: #059669; }
-.btn-block { background: #1f2937; color: white; padding: 10px; width: 100%; }
-.btn-block:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Filter Bar */
-.filter-bar {
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.filter-label { font-weight: 600; color: #6b7280; margin-right: 10px; }
-
-.filter-pill {
-  background: white;
-  border: 1px solid var(--border);
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  color: #4b5563;
-}
-.filter-pill:hover { border-color: #9ca3af; }
-.filter-pill.active {
-  background: #1f2937;
-  color: white;
-  border-color: #1f2937;
-}
-
-/* Product Grid */
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
-}
-
-.product-card {
-  background: var(--surface);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
-  border: 1px solid transparent;
-}
-.product-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  border-color: var(--border);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  margin-bottom: 15px;
-}
-.card-header h2 { margin: 0; font-size: 1.1rem; color: #111827; }
-.id-badge { font-size: 0.75rem; color: #9ca3af; }
-
-.tag-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.tag-chip {
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #1f2937; /* Dark text usually works well on pastel colors */
-}
-.no-tags { font-size: 0.8rem; color: #9ca3af; font-style: italic; }
-
-.empty-state {
-  text-align: center;
-  padding: 40px;
-  color: #9ca3af;
-  font-size: 1.1rem;
-}
-
-/* Animations */
-.list-enter-active,
-.list-leave-active {
-  transition: all 0.3s ease;
-}
-.list-enter-from,
-.list-leave-to {
-  opacity: 0;
-  transform: scale(0.95);
-}
+/* IMPORTANCE COLORS */
+.badge { padding: 3px 8px; border-radius: 4px; color: white; font-size: 0.8em; }
+.badge.MUST { background: #ef4444; }
+.badge.SHOULD { background: #f59e0b; }
+.badge.COULD { background: #10b981; }
+.badge.ARCHITECTURE { background: #6366f1; }
 </style>

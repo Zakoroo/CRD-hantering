@@ -16,7 +16,6 @@ from channels.layers import InMemoryChannelLayer
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -27,15 +26,6 @@ SECRET_KEY = 'django-insecure-4&w&+-iqpp1qa2a%jgezw3ry*2%03*2%7zpd0^%me+n$rvnn!y
 DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
-
-#This is more secure but have used "*" for development purposes.
-'''
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "192.168.0.15",
-]
-'''
 
 
 # Application definition
@@ -49,8 +39,9 @@ INSTALLED_APPS = [
 
     # third parties
     'django_filters',
-    'channels',
     'rest_framework',
+    'drf_spectacular',
+    'channels',
     'corsheaders',
 
     # default apps
@@ -96,12 +87,32 @@ TEMPLATES = [
 ASGI_APPLICATION = 'main.asgi.application' # must be defined for WebSockets
 WSGI_APPLICATION = 'main.wsgi.application'
 
-# must be defined for webSockets
+
+# WebSockets
+# https://channels.readthedocs.io/en/latest/
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels.layers.InMemoryChannelLayer",
     },
 }
+
+
+# API presentation
+# https://drf-spectacular.readthedocs.io/en/latest/readme.html
+
+REST_FRAMEWORK = {
+    # Tell DRF to use Spectacular for schema generation
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# Custom header for the documentation page
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'CRD Requirements API',
+    'DESCRIPTION': 'API for managing Requirements, Products, and Architectures.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
+
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
