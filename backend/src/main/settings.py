@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'crd',
 
     # third parties
+    'django_filters',
     'channels',
     'rest_framework',
     'corsheaders',

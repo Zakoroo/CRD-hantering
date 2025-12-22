@@ -1,127 +1,111 @@
-"""Serializers used to translate between Django models and API payloads."""
-
+from django.db.models import Max
 from rest_framework import serializers
 from .models import *
 
 
 class TagSerializer(serializers.ModelSerializer):
-    """Expose a tag with its primary key and name."""
     class Meta:
         model = Tag
-        fields = [
-            'id',
-            'name',
-        ]
+        fields = ["id", "name"]
 
 
 class ProductSerializer(serializers.ModelSerializer):
-    """Expose a product with its primary key and title."""
     class Meta:
         model = Product
-        fields = [
-            'id',
-            'title',
-        ]
+        fields = ["id", "title"]
 
 
 class RequirementSerializer(serializers.ModelSerializer):
     """Manage read/write transformations for requirements and their relations."""
 
-    # --- Incoming ID fields (JSON -> model relations) ---
     tagsIds = serializers.PrimaryKeyRelatedField(
-        many=True,
-        queryset=Tag.objects.all(),
-        source='tags',
-        required=False
+        many=True, queryset=Tag.objects.all(), source="tags", required=False
     )
-
     productIds = serializers.PrimaryKeyRelatedField(
-        many=True,
-        queryset=Product.objects.all(),
-        source='products',
-        required=False
+        many=True, queryset=Product.objects.all(), source="products", required=False
+    )
+    attachments = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True
     )
 
-    # --- Derived/read-only fields (model -> JSON) ---
     architectureIds = serializers.SerializerMethodField()
     requirementIds = serializers.SerializerMethodField()
-    attachments = serializers.SerializerMethodField()
 
     class Meta:
         model = Requirement
         fields = [
-            'id',
-            'groupId',
-            'importance',
-            'title',
-            'description',
-            'tagsIds',      # Array of IDs
-            'attachments',  # String filename
-            'productIds',   # Array of IDs
-            'architectureIds',
-            'requirementIds'
+            "id",
+            "groupId",
+            "importance",
+            "title",
+            "description",
+            "tagsIds",
+            "attachments",
+            "productIds",
+            "architectureIds",
+            "requirementIds",
         ]
 
-    def get_attachments(self, obj):
-        """Return a comma-separated list of attachment names, or None if none exist."""
-        if not obj.attachments.exists():
-            return None
-        return ','.join([attachment.name for attachment in obj.attachments.all()])
-
     def get_architectureIds(self, obj):
-        """Return the parent architecture ID as a single-element list for frontend parity."""
         return [obj.parent.id] if obj.parent else []
 
     def get_requirementIds(self, obj):
-        """Return IDs of child requirements linked via the default reverse relation."""
         children = obj.requirement_set.all()
         return [c.id for c in children]
-    
+
     def create(self, validated_data):
-        """Create a requirement and wire up parent/child relations from raw IDs."""
-        # Step 1: pull relation IDs from initial_data (SerializerMethodFields are absent)
-        arch_ids = self.initial_data.get('architectureIds', [])
-        req_ids = self.initial_data.get('requirementIds', [])
+        # Get importance from the incoming data
+        importance = validated_data.get('importance', 'MUST')
+
+        if importance == 'MUST':
+            max_val = Requirement.objects.aggregate(Max('groupId'))['groupId__max']
+            new_id = (max_val or 0) + 1
+            validated_data['groupId'] = new_id
         
-        # Step 2: create the base requirement record
+        elif importance == 'ARCHITECTURE':
+            validated_data['groupId'] = None
+
+        # Extract special fields from raw input
+        arch_ids = self.initial_data.get("architectureIds", [])
+        req_ids = self.initial_data.get("requirementIds", [])
+
         instance = super().create(validated_data)
 
-        # Step 3: assign parent architecture if provided
+        # Handle Parent
         if arch_ids and len(arch_ids) > 0:
             instance.parent_id = arch_ids[0]
             instance.save()
 
-        # Step 4: attach child requirements to this architecture
+        # Handle Children
         if req_ids:
             Requirement.objects.filter(id__in=req_ids).update(parent=instance)
 
         return instance
 
     def update(self, instance, validated_data):
-        """Update a requirement and refresh its parent/child links from raw IDs."""
-        # Step 1: update standard fields
         instance = super().update(instance, validated_data)
 
-        # Step 2: pull relation IDs from the raw payload
-        arch_ids = self.initial_data.get('architectureIds')
-        req_ids = self.initial_data.get('requirementIds')
+        arch_ids = self.initial_data.get("architectureIds")
+        req_ids = self.initial_data.get("requirementIds")
 
-        # Step 3: sync parent architecture
+        # 1. Update Parent
         if arch_ids is not None:
             if len(arch_ids) > 0:
-                instance.parent_id = arch_ids[0]
+                target_id = arch_ids[0]
+                try:
+                    new_parent = Requirement.objects.get(id=target_id)
+                    instance.parent = new_parent
+                except Requirement.DoesNotExist:
+                    print(f"Warning: Architecture ID {target_id} does not exist.")
             else:
-                instance.parent = None  # Clear parent if empty list sent
+                instance.parent = None
             instance.save()
 
-        # Step 4: sync child requirements
+        # 2. Update Children (Sync)
         if req_ids is not None:
+            # Unlink removed children
+            instance.requirement_set.exclude(id__in=req_ids).update(parent=None)
+            # Link added children
             Requirement.objects.filter(id__in=req_ids).update(parent=instance)
 
         return instance
-
-
-    
-
-
-
