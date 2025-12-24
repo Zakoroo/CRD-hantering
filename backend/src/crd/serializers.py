@@ -1,95 +1,111 @@
+from django.db.models import Max
 from rest_framework import serializers
+from .models import *
 
-# Import all models
-from .models import (
-    Document,
-    Product,
-    Architecture,
-    ArchitectureTag,
-    ArchitectureDocument,
-    Tag,
-    Priority,
-    Requirement,
-    RequirementPriority,
-    RequirementPriorityTag,
-    ProductTag,
-    Productdocument,
-)
-
-
-''' All serializers '''
 
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tag
-        fields = '__all__'
-    
+        fields = ["id", "name"]
+
+
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = '__all__'
-
-class ProductTagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ProductTag
-        fields = '__all__'
-
-class ArchitectureSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Architecture
-        fields = '__all__'
-
-class DocumentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Document
-        fields = '__all__'
-
-
-class ArchitectureTagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ArchitectureTag
-        fields = '__all__'
+        fields = ["id", "title"]
 
 
 class RequirementSerializer(serializers.ModelSerializer):
+    """Manage read/write transformations for requirements and their relations."""
+
+    tagsIds = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Tag.objects.all(), source="tags", required=False
+    )
+    productIds = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Product.objects.all(), source="products", required=False
+    )
+    attachments = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True
+    )
+
+    architectureIds = serializers.SerializerMethodField()
+    requirementIds = serializers.SerializerMethodField()
+
     class Meta:
         model = Requirement
-        fields = '__all__'
+        fields = [
+            "id",
+            "groupId",
+            "importance",
+            "title",
+            "description",
+            "tagsIds",
+            "attachments",
+            "productIds",
+            "architectureIds",
+            "requirementIds",
+        ]
 
+    def get_architectureIds(self, obj):
+        return [obj.parent.id] if obj.parent else []
 
-class PrioritySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Priority
-        fields = '__all__'
+    def get_requirementIds(self, obj):
+        children = obj.requirement_set.all()
+        return [c.id for c in children]
 
+    def create(self, validated_data):
+        # Get importance from the incoming data
+        importance = validated_data.get('importance', 'MUST')
 
-class RequirementPrioritySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = RequirementPriority
-        fields = '__all__'
+        if importance == 'MUST':
+            max_val = Requirement.objects.aggregate(Max('groupId'))['groupId__max']
+            new_id = (max_val or 0) + 1
+            validated_data['groupId'] = new_id
+        
+        elif importance == 'ARCHITECTURE':
+            validated_data['groupId'] = None
 
+        # Extract special fields from raw input
+        arch_ids = self.initial_data.get("architectureIds", [])
+        req_ids = self.initial_data.get("requirementIds", [])
 
-class RequirementPriorityTagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = RequirementPriorityTag
-        fields = '__all__'
+        instance = super().create(validated_data)
 
+        # Handle Parent
+        if arch_ids and len(arch_ids) > 0:
+            instance.parent_id = arch_ids[0]
+            instance.save()
 
+        # Handle Children
+        if req_ids:
+            Requirement.objects.filter(id__in=req_ids).update(parent=instance)
 
-class ProductTagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ProductTag
-        fields = '__all__'
+        return instance
 
+    def update(self, instance, validated_data):
+        instance = super().update(instance, validated_data)
 
-class ProductdocumentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Productdocument
-        fields = '__all__'
+        arch_ids = self.initial_data.get("architectureIds")
+        req_ids = self.initial_data.get("requirementIds")
 
+        # 1. Update Parent
+        if arch_ids is not None:
+            if len(arch_ids) > 0:
+                target_id = arch_ids[0]
+                try:
+                    new_parent = Requirement.objects.get(id=target_id)
+                    instance.parent = new_parent
+                except Requirement.DoesNotExist:
+                    print(f"Warning: Architecture ID {target_id} does not exist.")
+            else:
+                instance.parent = None
+            instance.save()
 
+        # 2. Update Children (Sync)
+        if req_ids is not None:
+            # Unlink removed children
+            instance.requirement_set.exclude(id__in=req_ids).update(parent=None)
+            # Link added children
+            Requirement.objects.filter(id__in=req_ids).update(parent=instance)
 
-class ArchitectureDocumentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ArchitectureDocument
-        fields = '__all__'
+        return instance

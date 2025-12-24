@@ -1,38 +1,29 @@
+"""HTTP URL routing for the CRD API endpoints.
+
+Registers REST API viewsets for Tag, Product, and Requirement models
+and provides API documentation endpoints (Swagger, ReDoc, OpenAPI schema).
+"""
+
 from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from rest_framework import routers
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from .views import *
 
-# Import all viewsets
-from .views import (
-    DocumentViewSet,
-    ProductViewSet,
-    ArchitectureViewSet,
-    TagViewSet,
-    ArchitectureTagViewSet,
-    RequirementViewSet,
-    PriorityViewSet,
-    RequirementPriorityViewSet,
-    RequirementPriorityTagViewSet,
-    ProductTagViewSet,
-    ProductdocumentViewSet,
-    ArchitectureDocument,
-)
 
-router = DefaultRouter()
-router.register(r'documents', DocumentViewSet, basename='document')
-router.register(r'products', ProductViewSet, basename='product')
-router.register(r'architectures', ArchitectureViewSet, basename='architecture')
-router.register(r'tags', TagViewSet, basename='tag')
-router.register(r'architecturetags', ArchitectureTagViewSet, basename='architecturetag')
-router.register(r'requirements', RequirementViewSet, basename='requirement')
-router.register(r'priorityViews', PriorityViewSet, basename='priorityView')
-router.register(r'requirementprioritys', RequirementPriorityViewSet, basename='requirementpriority')
-router.register(r'requirementprioritytags', RequirementPriorityTagViewSet, basename='requirementprioritytag')
-router.register(r'producttags', ProductTagViewSet, basename='producttag')
-router.register(r'productdocuments', ProductdocumentViewSet, basename='productdocument')
-router.register(r'architecturedocuments', ArchitectureDocument, basename='architecturedocument')
+# Auto-generate REST endpoints for ViewSets (CRUD operations)
+router = routers.SimpleRouter()
+router.register(r'tags', TagViewSet)
+router.register(r'products', ProductViewSet)
+router.register(r'requirements', RequirementViewSet)
 
 urlpatterns = [
-    path('', include(router.urls))
+    # Include all auto-generated CRUD routes from router
+    path('', include(router.urls)),
+
+    # API schema and documentation endpoints
+    path('schema/', SpectacularAPIView.as_view(), name='schema'),  # OpenAPI 3.0 schema (JSON)
+    path('schema/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),  # ReDoc documentation
+    path('schema/swagger/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),  # Swagger UI for testing
 ]
 
 
