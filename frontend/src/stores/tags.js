@@ -1,8 +1,11 @@
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { defineStore } from "pinia"
+import { ref, computed } from "vue"
+import { dummyTags } from "../data/dummyData"
+
+localStorage.removeItem("tags")
+localStorage.removeItem("allKnownTags")
 
 export const useTagsStore = defineStore('tags', () => {
-  // Tillgängliga färger för tags
   const colors = [
     { name: 'red', bg: '#ef4444', text: '#ffffff' },
     { name: 'orange', bg: '#f97316', text: '#ffffff' },
@@ -20,18 +23,9 @@ export const useTagsStore = defineStore('tags', () => {
     { name: 'purple', bg: '#a855f7', text: '#ffffff' },
     { name: 'fuchsia', bg: '#d946ef', text: '#ffffff' },
     { name: 'pink', bg: '#ec4899', text: '#ffffff' },
-    { name: 'rose', bg: '#f43f5e', text: '#ffffff' },
+    { name: 'rose', bg: '#f43f5e', text: '#ffffff' }
   ]
 
-  // Default tags
-  const defaultTags = [
-    { id: 1, label: 'el', color: 'red' },
-    { id: 2, label: 'broms', color: 'yellow' },
-    { id: 3, label: 'motor', color: 'green' },
-    { id: 4, label: 'säkerhet', color: 'red' },
-  ]
-
-  // Ladda från localStorage eller använd default
   const loadFromStorage = (key, defaultValue) => {
     try {
       const stored = localStorage.getItem(key)
@@ -42,33 +36,43 @@ export const useTagsStore = defineStore('tags', () => {
     }
   }
 
-  // State - ladda från localStorage
-  const tags = ref(loadFromStorage('tags', defaultTags))
+  const tags = ref(loadFromStorage('tags', []))
+  const allKnownTags = ref(loadFromStorage('allKnownTags', dummyTags))
 
-  // Alla tags som någonsin skapats (historik) - ladda från localStorage
-  const allKnownTags = ref(loadFromStorage('allKnownTags', defaultTags))
-
-  // Getters
   const allTags = computed(() => tags.value)
 
   const getTagColors = (colorName) => {
     const color = colors.find(c => c.name === colorName)
-    return color || colors[0]
-  }
+    if (color) return color
 
-  // Sök tags baserat på input (för autocomplete) - söker i ALLA tags som någonsin skapats
-  const searchTags = (query) => {
-    if (!query || query.trim() === '') {
-      return []
+    if (colorName && colorName.startsWith('#')) {
+      const brightness = getBrightness(colorName)
+      return {
+        name: colorName,
+        bg: colorName,
+        text: brightness > 128 ? '#000000' : '#ffffff'
+      }
     }
 
+    return colors[0]
+  }
+
+  const getBrightness = (hex) => {
+    const color = hex.replace('#', '')
+    const r = parseInt(color.substr(0, 2), 16)
+    const g = parseInt(color.substr(2, 2), 16)
+    const b = parseInt(color.substr(4, 2), 16)
+    return (r * 299 + g * 587 + b * 114) / 1000
+  }
+
+  const searchTags = (query) => {
+    if (!query || query.trim() === '') return []
     const lowerQuery = query.toLowerCase().trim()
     return allKnownTags.value
       .filter(tag => tag.label.toLowerCase().startsWith(lowerQuery))
       .sort((a, b) => a.label.localeCompare(b.label))
   }
 
-  // Spara till localStorage
   const saveToStorage = () => {
     try {
       localStorage.setItem('tags', JSON.stringify(tags.value))
@@ -78,37 +82,28 @@ export const useTagsStore = defineStore('tags', () => {
     }
   }
 
-  // Actions
   const addTag = (label) => {
     if (!label || label.trim() === '') return null
-
     const trimmedLabel = label.trim()
 
-    // Kolla om tag redan finns i aktiva tags
     const existingTag = tags.value.find(
       tag => tag.label.toLowerCase() === trimmedLabel.toLowerCase()
     )
+    if (existingTag) return existingTag
 
-    if (existingTag) {
-      return existingTag
-    }
-
-    // Kolla om tag finns i historiken
     const knownTag = allKnownTags.value.find(
       tag => tag.label.toLowerCase() === trimmedLabel.toLowerCase()
     )
-
     if (knownTag) {
-      // Tag fanns i historiken, lägg till den i aktiva tags igen
       tags.value.push(knownTag)
       saveToStorage()
       return knownTag
     }
 
-    // Skapa helt ny tag
     const newId = allKnownTags.value.length > 0
       ? Math.max(...allKnownTags.value.map(t => t.id)) + 1
       : 1
+
     const randomColor = colors[Math.floor(Math.random() * colors.length)].name
 
     const newTag = {
@@ -117,7 +112,6 @@ export const useTagsStore = defineStore('tags', () => {
       color: randomColor
     }
 
-    // Lägg till i både aktiva tags och historiken
     tags.value.push(newTag)
     allKnownTags.value.push(newTag)
     saveToStorage()
@@ -132,6 +126,7 @@ export const useTagsStore = defineStore('tags', () => {
   return {
     tags,
     allTags,
+    allKnownTags,
     colors,
     getTagColors,
     searchTags,

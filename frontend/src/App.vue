@@ -1,19 +1,7 @@
 <template>
-  <div class="app-container">
-    <router-view />
-  </div>
+  <RouterView />
 </template>
 
 <script setup>
-
+import { RouterView } from "vue-router";
 </script>
-
-<style scoped>
-.app-container {
-  padding: 2cm;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: #f9fafb;
-}
-</style>
