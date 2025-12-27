@@ -1,0 +1,27 @@
+@startuml
+title CRUD Operations
+note over browser
+  Browser modifies items, with changes persisted 
+  to the database
+end note
+
+participant browser as "Browser"
+participant backend as "Django Server"
+database database as "Database"
+
+group CRUD: Update Item
+browser -> backend: PUT /api/items/{id} (JSON)
+activate backend
+backend -> database: UPDATE item
+activate database
+database --> backend: Acknowledgment
+deactivate database
+backend --> browser: 200 OK (JSON)
+deactivate backend
+note over browser, database
+  Existing item is updated in the database
+  Server returns modified resource
+end note
+end
+
+@enduml

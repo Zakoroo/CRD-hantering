@@ -1,0 +1,26 @@
+@startuml
+title CRUD Operations
+note over browser
+  Browser removes items, with changes persisted 
+  to the database
+end note
+
+participant browser as "Browser"
+participant backend as "Django Server"
+database database as "Database"
+
+group CRUD: Delete Item
+browser -> backend: DELETE /api/items/{id}
+activate backend
+backend -> database: DELETE item
+activate database
+database --> backend: Acknowledgment
+deactivate database
+backend --> browser: 204 No Content
+deactivate backend
+note over browser, database
+  Item is removed from the database
+  Server returns 204 with no content
+end note
+end
+@enduml

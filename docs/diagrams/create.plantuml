@@ -1,0 +1,27 @@
+@startuml
+title CRUD Operations
+note over browser
+  Browser sends requests to the server
+  to create new items
+end note
+
+participant browser as "Browser"
+participant backend as "Django Server"
+database database as "Database"
+
+group CRUD: Create Item
+browser -> backend: POST /api/items (JSON)
+activate backend
+backend -> database: INSERT item
+activate database
+database --> backend: Acknowledgment
+deactivate database
+backend --> browser: 201 Created (JSON)
+deactivate backend
+note over browser, database
+  New item is persisted to the database
+  Server confirms creation with 201 status
+end note
+end
+
+@enduml

@@ -1,0 +1,44 @@
+@startuml 
+title Initial Setup & WebSocket Connection
+
+
+participant browser as "Browser"
+participant frontend as "Vue Server"
+participant backend as "Django Server"
+
+note over browser
+  Browser loads the Vue application and establishes
+  a persistent WebSocket connection for real-time updates
+end note
+
+group Initial Page Load
+browser -> frontend: GET /
+activate frontend
+frontend --> browser: 200 OK (HTML/CSS/JS)
+deactivate frontend
+note over browser, frontend
+  Static assets (HTML, CSS, JavaScript bundle)
+  are served to the client
+end note
+end
+
+group WebSocket Handshake
+browser -> backend: GET /ws (HTTP Upgrade)
+activate backend
+backend --> browser: 101 Switching Protocols
+note over browser, backend
+  HTTP connection is upgraded to WebSocket
+  Persistent bidirectional communication established
+end note
+end
+
+loop While Connected
+backend --> browser: WS update message
+note over backend, browser
+  Server pushes real-time updates to client
+  when other users modify data
+end note
+end
+
+deactivate backend
+@enduml
