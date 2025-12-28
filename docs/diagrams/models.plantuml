@@ -1,0 +1,41 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' Öka avstånd för tydlighet
+skinparam nodesep 100
+skinparam ranksep 80
+
+package "Models" {
+
+    class Tag {
+        +name: String
+        +color: String
+    }
+
+    abstract class TaggedEntity {
+        +title: String
+        +description: String
+        +attachments: String
+    }
+
+    class Product {
+    }
+
+    class Requirement {
+        +importance: Enum {MUST, SHOULD...}
+        +groupId: Integer
+    }
+
+    TaggedEntity <|-- Product
+    TaggedEntity <|-- Requirement
+
+    TaggedEntity "<b>0..*" o-- "<b>0..*" Tag : <b>has tags
+    Product "<b>0..*" <-> "<b>0..*" Requirement : <b>applies to
+    Requirement "<b>0..*" --> "<b>0..1" Requirement : <b>parent 
+    
+    note bottom of Requirement
+      Parent kopplar krav till
+      en ARCHITECTURE-lösning.
+    end note
+}
+@enduml
