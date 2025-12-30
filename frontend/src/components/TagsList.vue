@@ -60,12 +60,16 @@ const getTagColors = (colorName) => tagsStore.getTagColors(colorName)
   <div class="tags-container">
     <!-- Header -->
     <div class="tags-header">
-      <!-- Hela knappen är klickbar -->
-      <button @click="toggleInput" class="tags-button">
+      <!-- Hela knappen är klickbar.-->
+      <!--  <button @click="toggleInput" class="tags-button">
         <i class="pi pi-plus"></i>
         <span>TAGS</span>
-      </button>
+      </button>-->
 
+     <div class="tags-button">
+      <span>TAGS</span>
+     </div>
+      
       <!-- Input för ny tag i header -->
       <div v-if="showInput" class="tag-input-container">
         <input
