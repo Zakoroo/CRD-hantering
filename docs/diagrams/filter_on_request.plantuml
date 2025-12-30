@@ -1,0 +1,58 @@
+@startuml
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam maxMessageSize 150
+skinparam ParticipantPadding 50
+
+actor "Client" as User
+box "Django Backend" #WhiteSmoke
+    participant "Router" as Router
+    participant "Requirement\nViewSet" as View
+    participant "Filter\nBackend" as Filter
+    participant "Serializer" as Serializer
+end box
+database "Database" as DB
+
+autonumber
+
+' --- Request Flow ---
+User -> Router: GET /requirements/?tag=1
+activate Router
+
+Router -> View: list(request)
+activate View
+
+' --- Filtering Step ---
+View -> Filter: filter_queryset()
+activate Filter
+note right: Tolkar URL-parametrar\n(?tag=1)
+
+' --- Database Interaction ---
+Filter -> DB: SELECT ... WHERE tag_id=1
+activate DB
+note right: Hämtar endast\nmatchande rader
+
+DB --> Filter: QuerySet (Filtrerat)
+deactivate DB
+
+Filter --> View: Filtered Data
+deactivate Filter
+
+' --- Serialization ---
+View -> Serializer: data = queryset
+activate Serializer
+
+Serializer --> View: JSON Data
+deactivate Serializer
+
+' --- Response ---
+View --> Router: Response(JSON)
+deactivate View
+
+Router --> User: HTTP 200 OK
+deactivate Router
+
+@enduml

@@ -1,24 +1,31 @@
 @startuml
-title CRUD Operations
-note over browser
-  Browser modifies items, with changes persisted 
-  to the database
-end note
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam maxMessageSize 150
+skinparam ParticipantPadding 50
 
-participant browser as "Browser"
+actor "Client" as user
 participant backend as "Django Server"
 database database as "Database"
 
+note over user
+  client modifies items, with changes persisted 
+  to the database
+end note
+
 group CRUD: Update Item
-browser -> backend: PUT /api/items/{id} (JSON)
+user -> backend: PUT /api/items/{id} (JSON)
 activate backend
 backend -> database: UPDATE item
 activate database
 database --> backend: Acknowledgment
 deactivate database
-backend --> browser: 200 OK (JSON)
+backend --> user: 200 OK (JSON)
 deactivate backend
-note over browser, database
+note over user, database
   Existing item is updated in the database
   Server returns modified resource
 end note

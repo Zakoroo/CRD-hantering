@@ -1,26 +1,34 @@
 @startuml
-title CRUD Operations
-note over browser
-  Browser sends requests to fetch existing 
-  items from the server
-end note
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam maxMessageSize 150
+skinparam ParticipantPadding 50
 
-participant browser as "Browser"
+actor "Client" as user
 participant backend as "Django Server"
 database database as "Database"
 
+note over user
+  client sends requests to fetch existing 
+  items from the server
+end note
+
 group CRUD: Read Items
-browser -> backend: GET /api/items
+user -> backend: GET /api/items
 activate backend
 backend -> database: SELECT items
 activate database
 database --> backend: Result set
 deactivate database
-backend --> browser: 200 OK (JSON)
+backend --> user: 200 OK (JSON)
 deactivate backend
-note over browser, database
+note over user, database
   Server retrieves all items from database
   and returns them as JSON payload
 end note
 end
+
 @enduml

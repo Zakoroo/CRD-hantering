@@ -1,9 +1,14 @@
 @startuml
 skinparam classAttributeIconSize 0
 
-' Öka avstånd för tydlighet
-skinparam nodesep 100
-skinparam ranksep 80
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam maxMessageSize 150
+skinparam participant separation 100
+
 
 package "Models" {
 
@@ -29,9 +34,9 @@ package "Models" {
     TaggedEntity <|-- Product
     TaggedEntity <|-- Requirement
 
-    TaggedEntity "<b>0..*" o-- "<b>0..*" Tag : <b>has tags
-    Product "<b>0..*" <-> "<b>0..*" Requirement : <b>applies to
-    Requirement "<b>0..*" --> "<b>0..1" Requirement : <b>parent 
+    TaggedEntity "0..*" o-- "0..*" Tag : has tags
+    Product "0..*" <-> "0..*" Requirement : applies to
+    Requirement "0..*" --> "0..1" Requirement : parent 
     
     note bottom of Requirement
       Parent kopplar krav till
