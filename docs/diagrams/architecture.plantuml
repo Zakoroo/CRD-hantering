@@ -1,0 +1,42 @@
+@startuml
+!theme plain
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam padding 8
+
+actor "Client" as Client
+
+package "Presentation Layer" {
+    component "Request Handlers" as Handlers
+}
+
+package "Business Logic Layer" {
+    component "Validation & Transformation" as Logic
+}
+
+package "Data Access Layer" {
+    component "Query Managers" as Managers
+    component "Domain Models" as Models
+    
+    note right of Managers
+        Hanterar databasfrågor
+        (t.ex. .objects.filter())
+    end note
+    
+    note bottom of Models
+        Definierar datastruktur
+        (Schema)
+    end note
+}
+
+database "Persistent Storage" as DB
+
+Client .left.> Handlers : Input
+Handlers .right.> Logic : Process
+Logic .down.> Managers : Request Data
+Managers .right.> Models : Use Schema
+Managers .down.> DB : SQL Queries
+
+@enduml

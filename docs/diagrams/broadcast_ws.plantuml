@@ -1,0 +1,53 @@
+@startuml
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam ParticipantPadding 20
+
+actor "Client A\n(Editor)" as Editor
+
+
+box "Backend Server" #WhiteSmoke
+    participant "ViewSet\n(RealtimeMixin)" as View
+    participant "Database" as DB
+    participant "Channel Layer" as Channels
+    participant "MainConsumer" as Consumer
+end box
+
+actor "Client B\n(Subscriber)" as Sub
+
+autonumber
+
+' --- Setup ---
+note right of Sub: Client B prenumererar\nredan på 'products'
+
+' --- Action ---
+Editor -> View: POST /api/products/ (Update)
+activate View
+
+View -> DB: Save Changes
+activate DB
+DB --> View: Saved
+deactivate DB
+
+' --- Broadcast ---
+View -> Channels: group_send('products', payload)
+note right View: Mixin broadcastar\nändringen internt
+activate Channels
+
+Channels -> Consumer: group_broadcast(event)
+deactivate Channels
+activate Consumer
+
+' --- Push to Client ---
+Consumer -> Sub: WebSocket Message\n{action: "update", data: ...}
+note left Consumer: Pushar data direkt\ntill prenumeranten
+
+deactivate Consumer
+
+View --> Editor: HTTP 200 OK
+deactivate View
+
+@enduml

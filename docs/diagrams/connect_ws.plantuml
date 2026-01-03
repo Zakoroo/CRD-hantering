@@ -1,0 +1,43 @@
+@startuml
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam ParticipantPadding 50
+
+actor "Client" as User
+box "Django Channels" #WhiteSmoke
+    participant "MainConsumer\n(AsyncWebsocketConsumer)" as Consumer
+    participant "Channel Layer" as Layer
+end box
+
+autonumber
+
+' --- Handshake ---
+User -> Consumer: GET /ws/gateway/\n(Upgrade: websocket)
+activate Consumer
+Consumer -> User: 101 Switching Protocols
+note right: Persistent anslutning\nupprättad
+
+' --- Subscription ---
+User -> Consumer: JSON Message\n{"command": "join", "group": "products"}
+note right User: Klienten begär\natt få lyssna
+
+Consumer -> Consumer: receive(text_data)
+Consumer -> Layer: group_add("products", channel_name)
+activate Layer
+note right Consumer: Mappar klientens unika\nkanal-ID till gruppen
+
+Layer --> Consumer: Join Success
+deactivate Layer
+
+note right of User
+  Notera: Servern skickar ingen explicit bekräftelse (ACK).
+  Implementationen följer principen "fire-and-forget"
+  där klienten förutsätter att anslutningen lyckades.
+end note
+
+deactivate Consumer
+
+@enduml
