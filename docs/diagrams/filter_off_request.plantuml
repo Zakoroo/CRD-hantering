@@ -1,0 +1,50 @@
+@startuml
+!theme plain
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam padding 10
+skinparam maxMessageSize 150
+skinparam ParticipantPadding 50 
+
+actor "Client" as User
+box "Django Backend" #WhiteSmoke
+    participant "Router" as Router
+    participant "Product\nViewSet" as View
+    participant "Serializer" as Serializer
+end box
+database "Database" as DB
+
+autonumber
+
+' --- Request Flow ---
+User -> Router: GET /products/
+activate Router
+
+Router -> View: list(request)
+activate View
+note right: Router mappar URL till\nstandardmetoden list()
+
+' --- Database Interaction ---
+View -> DB: SELECT * FROM products
+activate DB
+note right: Hämtar alla poster\n(Ofiltrerat)
+
+DB --> View: QuerySet (Alla produkter)
+deactivate DB
+
+' --- Serialization ---
+View -> Serializer: data = queryset
+activate Serializer
+
+Serializer --> View: JSON Data
+deactivate Serializer
+
+' --- Response ---
+View --> Router: Response(JSON)
+deactivate View
+
+Router --> User: HTTP 200 OK
+deactivate Router
+
+@enduml

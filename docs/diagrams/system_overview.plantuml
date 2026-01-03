@@ -1,0 +1,31 @@
+@startuml
+!theme plain
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodeBackgroundColor WhiteSmoke
+skinparam arrowColor Black
+skinparam padding 10
+
+actor "User\n(Web Browser)" as User
+
+package "Frontend Server\n(Website)" {
+    component "Vite Server\n(Vue.js Assets)" as Vite
+}
+
+package "Backend Server\n(API & Data)" {
+    component "Django Server\n(REST & WS)" as Django
+    database "PostgreSQL" as DB
+}
+
+' Relations
+User -left-> Vite : 1. Fetches website
+User -down-> Django : 2. API Calls & WebSocket\n(JSON Data)
+Django -right-> DB : SQL
+
+note right of User
+  Webbläsaren kör Vue-koden
+  och agerar orkestrator
+end note
+
+@enduml
