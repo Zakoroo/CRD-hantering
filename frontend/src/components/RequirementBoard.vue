@@ -95,12 +95,11 @@ import { computed } from "vue";
 import ItemCard from "./ItemCard.vue";
 import { useRequirementsStore } from "../stores/requirements";
 import { useProductStore } from "../stores/product";
+import { useTagsStore } from "../stores/tags"; 
 
 const requirementsStore = useRequirementsStore();
 const productStore = useProductStore();
-
-//const emit = defineEmits(["select-requirement", "create-architecture"]);
-
+const tagsStore = useTagsStore(); 
 
 const selectedProductIds = computed(() => {
   const selected = productStore.getSelectedProducts;
@@ -119,6 +118,35 @@ function matchesProducts(req) {
   return ids.some((id) => selectedProductIds.value.includes(id));
 }
 
+
+const activeTagLabels = computed(() => {
+  const list = tagsStore.allTags;
+  if (!Array.isArray(list)) return [];
+  return list.map(t => String(t?.label ?? "").trim()).filter(Boolean);
+});
+const hasTagFilter = computed(() => activeTagLabels.value.length > 0);
+
+function getEntityTagLabels(entity) {
+  const raw = entity?.tags;
+
+  if (Array.isArray(raw)) return raw.map(x => String(x).trim()).filter(Boolean);
+  if (typeof raw === "string") {
+    return raw.split(",").map(t => t.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function matchesTags(entity) {
+  if (!hasTagFilter.value) return true;
+
+  const labels = getEntityTagLabels(entity);
+  if (labels.length === 0) return false;
+
+  return activeTagLabels.value.some(tag =>
+    labels.some(l => l.toLowerCase() === tag.toLowerCase())
+  );
+}
+
 const rows = computed(() => {
   const map = new Map();
 
@@ -126,6 +154,8 @@ const rows = computed(() => {
     if (req.importance === "ARCHITECTURE") continue;
 
     if (!matchesProducts(req)) continue;
+
+    if (hasProductFilter.value && !matchesTags(req)) continue;
 
     if (!map.has(req.groupId)) {
       map.set(req.groupId, {
@@ -154,12 +184,17 @@ const architectureRequirements = computed(() => {
   if (!hasProductFilter.value) return archs;
 
   return archs.filter((arch) => {
-    if (matchesProducts(arch)) return true;
-
     const linkedReqs =
       requirementsStore.getLinkedRequirementsForArchitecture?.(arch.id) || [];
 
-    return linkedReqs.some((r) => matchesProducts(r));
+    const productOk =
+      matchesProducts(arch) || linkedReqs.some((r) => matchesProducts(r));
+
+    if (!productOk) return false;
+
+    if (!hasTagFilter.value) return true;
+
+    return matchesTags(arch) || linkedReqs.some((r) => matchesTags(r));
   });
 });
 </script>
