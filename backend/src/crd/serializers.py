@@ -6,23 +6,23 @@ from .models import *
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tag
-        fields = ["id", "name"]
+        fields = ['id', 'name']
 
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = ["id", "title"]
+        fields = ['id', 'title']
 
 
 class RequirementSerializer(serializers.ModelSerializer):
     """Manage read/write transformations for requirements and their relations."""
 
     tagsIds = serializers.PrimaryKeyRelatedField(
-        many=True, queryset=Tag.objects.all(), source="tags", required=False
+        many=True, queryset=Tag.objects.all(), source='tags', required=False
     )
     productIds = serializers.PrimaryKeyRelatedField(
-        many=True, queryset=Product.objects.all(), source="products", required=False
+        many=True, queryset=Product.objects.all(), source='products', required=False
     )
     attachments = serializers.CharField(
         required=False, allow_blank=True, allow_null=True
@@ -34,16 +34,16 @@ class RequirementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Requirement
         fields = [
-            "id",
-            "groupId",
-            "importance",
-            "title",
-            "description",
-            "tagsIds",
-            "attachments",
-            "productIds",
-            "architectureIds",
-            "requirementIds",
+            'id',
+            'groupId',
+            'importance',
+            'title',
+            'description',
+            'tagsIds',
+            'attachments',
+            'productIds',
+            'architectureIds',
+            'requirementIds',
         ]
 
     def get_architectureIds(self, obj):
@@ -61,13 +61,36 @@ class RequirementSerializer(serializers.ModelSerializer):
             max_val = Requirement.objects.aggregate(Max('groupId'))['groupId__max']
             new_id = (max_val or 0) + 1
             validated_data['groupId'] = new_id
-        
+
+        # Fail-safe
+        elif importance in ['SHOULD', 'COULD']:
+            group_id = validated_data.get('groupId')
+
+            # Make sure groupId is provided
+            if not group_id:
+                raise serializers.ValidationError(
+                    {'groupId': 'groupId is required for SHOULD or COULD requirements.'}
+                )
+
+            # Fetch all group requirements
+            requirement_group = Requirement.objects.all().filter(groupId=group_id)
+
+            if not requirement_group.filter(importance='MUST').exists() :
+                raise serializers.ValidationError(
+                    {'importance': f'No MUST requirement exists for the groupId={group_id}.'}
+                )
+            
+            if requirement_group.filter(importance=importance).exists():
+                 raise serializers.ValidationError(
+                    {'importance': f'A requirement with the same importance ({importance}) already exist.'}
+                )
+
         elif importance == 'ARCHITECTURE':
             validated_data['groupId'] = None
 
         # Extract special fields from raw input
-        arch_ids = self.initial_data.get("architectureIds", [])
-        req_ids = self.initial_data.get("requirementIds", [])
+        arch_ids = self.initial_data.get('architectureIds', [])
+        req_ids = self.initial_data.get('requirementIds', [])
 
         instance = super().create(validated_data)
 
@@ -85,8 +108,8 @@ class RequirementSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         instance = super().update(instance, validated_data)
 
-        arch_ids = self.initial_data.get("architectureIds")
-        req_ids = self.initial_data.get("requirementIds")
+        arch_ids = self.initial_data.get('architectureIds')
+        req_ids = self.initial_data.get('requirementIds')
 
         # 1. Update Parent
         if arch_ids is not None:
@@ -96,7 +119,7 @@ class RequirementSerializer(serializers.ModelSerializer):
                     new_parent = Requirement.objects.get(id=target_id)
                     instance.parent = new_parent
                 except Requirement.DoesNotExist:
-                    print(f"Warning: Architecture ID {target_id} does not exist.")
+                    print(f'Warning: Architecture ID {target_id} does not exist.')
             else:
                 instance.parent = None
             instance.save()

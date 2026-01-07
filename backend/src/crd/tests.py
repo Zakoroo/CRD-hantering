@@ -140,3 +140,63 @@ class RequirementTests(APITestCase):
         # Verify it is gone from DB
         exists = Requirement.objects.filter(id=item.id).exists()
         self.assertFalse(exists)
+    
+    def test_failsafe_logic(self):
+        """
+        Goal: Verify strict rules for SHOULD/COULD requirements.
+        1. Must provide groupId.
+        2. Group must already have a MUST.
+        3. Cannot duplicate importance (e.g., two SHOULDs in one group).
+        """
+        
+        # --- Scenario 1: Fail because no groupId provided ---
+        data_no_group = {
+            "title": "Invalid Should",
+            "importance": "SHOULD",
+            # "groupId" is missing
+        }
+        resp_no_group = self.client.post(self.url, data_no_group, format="json")
+        self.assertEqual(resp_no_group.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("groupId", resp_no_group.data)
+
+        # --- Scenario 2: Fail because group exists but has no MUST ---
+        # We pick an arbitrary groupId (e.g., 999) that doesn't exist or has no MUST
+        data_orphaned = {
+            "title": "Orphaned Should",
+            "importance": "SHOULD",
+            "groupId": 999 
+        }
+        resp_orphaned = self.client.post(self.url, data_orphaned, format="json")
+        self.assertEqual(resp_orphaned.status_code, status.HTTP_400_BAD_REQUEST)
+        # Expecting error about missing MUST
+        self.assertIn("importance", resp_orphaned.data) 
+        
+        # --- Scenario 3: Success Case ---
+        # First, we manually create a valid MUST requirement in DB to establish the group
+        valid_group_id = 10
+        Requirement.objects.create(
+            title="Parent MUST", 
+            importance="MUST", 
+            groupId=valid_group_id
+        )
+
+        # Now try adding the SHOULD again to this valid group
+        data_success = {
+            "title": "Valid Should",
+            "importance": "SHOULD",
+            "groupId": valid_group_id
+        }
+        resp_success = self.client.post(self.url, data_success, format="json")
+        self.assertEqual(resp_success.status_code, status.HTTP_201_CREATED)
+
+        # --- Scenario 4: Fail because of Duplicate ---
+        # Try adding ANOTHER 'SHOULD' to the same group
+        data_duplicate = {
+            "title": "Duplicate Should",
+            "importance": "SHOULD",
+            "groupId": valid_group_id
+        }
+        resp_duplicate = self.client.post(self.url, data_duplicate, format="json")
+        self.assertEqual(resp_duplicate.status_code, status.HTTP_400_BAD_REQUEST)
+        # Expecting error about duplicate importance
+        self.assertIn("importance", resp_duplicate.data)
