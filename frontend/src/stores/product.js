@@ -1,15 +1,22 @@
 import { defineStore } from "pinia";
-import { dummyProducts } from "../data/dummyData";
+import { productService } from "@/services/productService";
 
 export const useProductStore = defineStore("productStore", {
   state: () => ({
-    products: dummyProducts,
+    products: [],
     selectedProductIds: [],
   }),
 
     actions: {
         setProducts(products) {
             this.products = products
+        },
+        fetchProducts: async function() {
+            const products = await productService.getAllProducts()
+            if (products)
+                this.setProducts(products)
+            else
+                console.log("No products fetched")
         },
         addProduct(product) {
             this.products.push(product)

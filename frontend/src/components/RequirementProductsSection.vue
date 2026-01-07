@@ -31,7 +31,7 @@
         :key="p.id"
         class="px-2 py-1 rounded border border-gray-200 text-xs flex justify-between items-center"
       >
-        <span>{{ p.name }}</span>
+        <span>{{ p.title }}</span>
         <button
           class="text-[10px] leading-none ml-2"
           @click="$emit('remove-product', p.id)"
@@ -59,7 +59,7 @@
           :key="p.id"
           :value="p.id"
         >
-          {{ p.name }}
+          {{ p.title }}
         </option>
       </select>
 

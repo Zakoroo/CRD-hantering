@@ -1,9 +1,13 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTagsStore } from '../stores/tags'
 
 // Store
 const tagsStore = useTagsStore()
+
+onMounted(() => {
+  tagsStore.fetchAllTags()
+})
 
 // State för tags från store
 const tags = computed(() => tagsStore.allTags)
@@ -24,12 +28,6 @@ const removeTag = (tagId) => {
   tagsStore.removeTag(tagId)
 }
 
-const toggleInput = () => {
-  showInput.value = !showInput.value
-  if (showInput.value) {
-    setTimeout(() => document.getElementById('new-tag-input')?.focus(), 50)
-  }
-}
 
 const handleEnter = (event) => {
   if (event.key === 'Enter' && newTagLabel.value.trim()) {
@@ -60,12 +58,16 @@ const getTagColors = (colorName) => tagsStore.getTagColors(colorName)
   <div class="tags-container">
     <!-- Header -->
     <div class="tags-header">
-      <!-- Hela knappen är klickbar -->
-      <button @click="toggleInput" class="tags-button">
+      <!-- Hela knappen är klickbar.-->
+      <!--  <button @click="toggleInput" class="tags-button">
         <i class="pi pi-plus"></i>
         <span>TAGS</span>
-      </button>
+      </button>-->
 
+     <div class="tags-button">
+      <span>TAGS</span>
+     </div>
+      
       <!-- Input för ny tag i header -->
       <div v-if="showInput" class="tag-input-container">
         <input

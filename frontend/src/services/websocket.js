@@ -10,61 +10,59 @@ export const WebSocketService = {
         const ws = new WebSocket(url);
         
         ws.onopen = () => {
+            const groups = ['products', 'tags', 'requirements']
+            groups.forEach(group => {
+                ws.send(JSON.stringify({ command: 'join', group: group }))
+            });
             console.log('WebSocket ansluten.');
         };
 
-        this.ws.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            this.distributeMessage(data); // Skicka vidare
+        ws.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            console.log("Mottagen WebSocket-meddelande:", message);
+            this.distributeMessage(message.data); // Skicka vidare
         };        
             
-        this.ws.onclose = () => {
+        ws.onclose = () => {
             console.log('WebSocket stängd.');
         };
 
-        this.websocket.onerror = (error) => {
+        ws.onerror = (error) => {
             console.error('WebSocket fel:', error);
         };
     },
 
-    distributeMessage(data) {
+    distributeMessage(payload) {
         const productStore = useProductStore();
         const requirementsStore = useRequirementsStore();
         const tagsStore = useTagsStore();
-        //Här ska stores för samtlig data finnas för att lätt kunna uppdatera alla delar av programmet.
-
-        switch (data.type) {
-            case 'REQUIREMENT':
-                if (data.message.action == 'create')
-                    requirementsStore.addRequirement(data.message.payload)
-                else if (data.message.action == 'delete')
-                    requirementsStore.removeRequirement(data.message.payload)
-                else if (data.message.action == 'update')
-                    requirementsStore.updateRequirement(data.message.payload.id, data.message.payload)
+        
+        switch (payload.model) {
+            case 'requirement':
+                if (payload.action == 'create')
+                    console.log(payload.data),
+                    requirementsStore.addRequirement(payload.data)
+                else if (payload.action == 'delete')
+                    requirementsStore.removeRequirement(payload.data.id)
+                else if (payload.action == 'update')
+                    requirementsStore.updateRequirement(payload.data.id, payload.data)
+                break;
+            case 'product':
+                if (payload.action == 'create')
+                    productStore.addProduct(payload.data)
+                else if (payload.action == 'delete')
+                    productStore.removeProduct(payload.data.id)
+                else if (payload.action == 'update')
+                    productStore.updateProduct(payload.data.id, payload.data)
                 break;
             
-            case 'ARCHITECTURE':
-                if(data.message.action == 'create')
-                    requirementsStore.addArchitecture(data.message.payload)
-                else if (data.message.action == 'delete')
-                    requirementsStore.removeArchitecture(data.message.payload)
-                else if (data.message.action == 'update')
-                    requirementsStore.updateArchitecture(data.message.payload.id, data.message.payload)
-                break; 
-                //requirementstore behlver uppdateras med functioner för att skapa, ändra och ta bort arkitektur.
-
-            case 'PRODUCT':
-                if (data.message.action == 'create')
-                    productStore.addProduct(data.message.payload)
-                else if (data.message.action == 'delete')
-                    productStore.removeProduct(data.message.payload)
-                break;
-            
-            case 'TAG':
-                if (data.message.action == 'create')
-                    tagsStore.addTag(data.message.payload)
-                else if (data.message.action == 'delete')
-                    tagsStore.removeTag(data.message.payload)
+            case 'tag':
+                if (payload.action == 'create')
+                    tagsStore.addTag(payload.data)
+                else if (payload.action == 'delete')
+                    tagsStore.removeTag(payload.data)
+                else if (payload.action == 'update')
+                    tagsStore.updateTag(payload.data.id, payload.data)
                 
                 break;
             

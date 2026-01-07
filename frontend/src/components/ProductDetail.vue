@@ -108,6 +108,7 @@ import RequirementTagsSection from "./RequirementTagsSection.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
 import { useProductStore } from "../stores/product";
 import { useTagsStore } from "../stores/tags";
+import { productService } from "@/services/productService";
 
 // Props som komponenten tar emot från förälder (Dashboard)
 const props = defineProps({
@@ -118,7 +119,7 @@ const props = defineProps({
 });
 
 // Events som komponenten kan skicka till föräldern
-const emit = defineEmits(["close"]);
+const emit = defineEmits(["close", "error"]);
 
 // Stores
 const productStore = useProductStore();
@@ -149,7 +150,7 @@ watch(
   () => product.value,
   (prod) => {
     if (prod) {
-      draftName.value = prod.name || "";
+      draftName.value = prod.title || "";
       draftTags.value = prod.tags || "";
     }
   },
@@ -176,7 +177,7 @@ function updateTags(newTags) {
 }
 
 // Spara alla ändringar
-function saveAllChanges() {
+async function saveAllChanges() {
   if (!product.value) return;
 
   // Se till att tags finns i store
@@ -190,12 +191,14 @@ function saveAllChanges() {
     tagsStore.addTag(label);
   }
 
-  // Uppdatera produkten i store
-  productStore.updateProduct(product.value.id, {
-    name: draftName.value,
-    tags: draftTags.value,
+  const response = await productService.update(product.value.id, {
+    "title": draftName.value
   });
-
+  if (response instanceof Error) {
+    // Hantera fel (t.ex. visa felmeddelande)
+    emit('error', 'Failed: ' + response.response.data.title[0]);
+    return;
+  }
   close();
 }
 
@@ -204,15 +207,18 @@ function openDeleteConfirm() {
   showDeleteConfirm.value = true;
 }
 
-function handleDeleteConfirm() {
+async function handleDeleteConfirm() {
   showDeleteConfirm.value = false;
 
   if (!product.value) {
     close();
     return;
   }
-
-  productStore.removeProduct(product.value.id);
+  const response = await productService.delete(product.value.id);
+  if (response instanceof Error) {
+    emit('error', 'Failed: ' + response.response.data.title[0]);
+    return;
+  }
   close();
 }
 
