@@ -1,12 +1,42 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import { dummyRequirements } from "../data/dummyData";
+import { requirementService } from "@/services/requirementService";
+import { useTagsStore } from "./tags";
 
 export const useRequirementsStore = defineStore("requirements", () => {
-  const requirements = ref([...dummyRequirements]);
+  const requirements = ref([]);
 
   const allRequirements = computed(() => requirements.value);
 
+  const recentlyFetchedIds = ref([]);
+
+  const tagStore = useTagsStore();
+
+  const fetchRequirements = async (productId) => {
+    if (recentlyFetchedIds.value.includes(productId)) return;
+    recentlyFetchedIds.value.push(productId)
+    const response = await requirementService.getAllRequirements(productId)
+    if (response instanceof Error) {
+      console.error("Failed to fetch requirements:", response.message)
+    } else {
+      const requirements = response.map((req) => (
+        { 
+          tags: convertIdstoLabels(req.tagsIds),
+          ...req
+        })    
+      )
+      appendRequirements(requirements)
+    }
+  }
+    
+  function convertIdstoLabels(ids) {
+    const labels = ids.map((id) => {
+      const tag = tagStore.allKnownTags.find((tag) => tag.id === id)
+      return tag.label
+    })
+    return labels.join(', ')
+  }
+      
   const architectures = computed(() =>
     requirements.value.filter((r) => r.importance === "ARCHITECTURE")
   );
@@ -50,13 +80,29 @@ export const useRequirementsStore = defineStore("requirements", () => {
     requirements.value = list;
   };
 
+  const appendRequirement = (req) => {
+    if (!req || typeof req !== "object") return;
+    const requirementSet = new Set(requirements.value.push(req));
+    requirements.value = Array.from(requirementSet);
+  }
+
+  const appendRequirements = (list) => {
+    if (!Array.isArray(list)) return;
+    const requirementSet = new Set(requirements.value.push(...list));
+    requirements.value = Array.from(requirementSet);
+  };
+
+
   const addRequirement = (req) => {
     if (!req || typeof req !== "object") return;
 
     if (!Array.isArray(req.architectureIds)) req.architectureIds = [];
     if (!Array.isArray(req.productIds)) req.productIds = [];
-
-    requirements.value.push(req);
+    const requirement = {
+      tags: convertIdstoLabels(req.tagsIds),
+      ...req,
+    };
+    appendRequirement(requirement);
   };
 
   const updateRequirement = (id, partial) => {
@@ -65,11 +111,16 @@ export const useRequirementsStore = defineStore("requirements", () => {
 
     const prev = requirements.value[index];
 
-    const next = {
+    const tempNext = {
       ...prev,
       ...partial,
     };
+    const next = {
+      ...tempNext,
+      tags: convertIdstoLabels(tempNext.tagsIds),
+    };
 
+    console.log("Updated requirement:", next);
     if (!Array.isArray(next.architectureIds)) next.architectureIds = [];
     if (!Array.isArray(next.productIds)) next.productIds = [];
 
@@ -160,6 +211,7 @@ export const useRequirementsStore = defineStore("requirements", () => {
     getLinkedRequirementsForArchitecture,
     getAvailableArchitecturesForRequirement,
     getAvailableRequirementsForArchitecture,
+    fetchRequirements,
 
     setRequirements,
     addRequirement,

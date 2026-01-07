@@ -84,7 +84,7 @@ const tagsList = computed(() => {
 
 const tagChips = computed(() => {
   return tagsList.value.map((label) => {
-    const storeTag = tagsStore.allTags.find(
+    const storeTag = tagsStore.allKnownTags.find(
       (t) => t.label.toLowerCase() === label.toLowerCase()
     );
     return {

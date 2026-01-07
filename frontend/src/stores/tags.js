@@ -1,9 +1,7 @@
 import { defineStore } from "pinia"
 import { ref, computed } from "vue"
-import { dummyTags } from "../data/dummyData"
+import { tagService } from "@/services/tagService"
 
-localStorage.removeItem("tags")
-localStorage.removeItem("allKnownTags")
 
 export const useTagsStore = defineStore('tags', () => {
   const colors = [
@@ -26,20 +24,18 @@ export const useTagsStore = defineStore('tags', () => {
     { name: 'rose', bg: '#f43f5e', text: '#ffffff' }
   ]
 
-  const loadFromStorage = (key, defaultValue) => {
-    try {
-      const stored = localStorage.getItem(key)
-      return stored ? JSON.parse(stored) : defaultValue
-    } catch (e) {
-      console.error('Error loading from localStorage:', e)
-      return defaultValue
+  const tags = ref([])
+  const allKnownTags = ref([])
+  const allTags = computed(() => tags.value)
+
+  const fetchAllTags = async () => {
+    const response = await tagService.getAllTags()
+    if (response instanceof Error){
+      console.error("Failed to fetch tags:", response)
+    } else {
+      allKnownTags.value = response.map(tag => ({id: tag.id, label: tag.name, color: colors[Math.floor(Math.random() * colors.length)].name}))
     }
   }
-
-  const tags = ref(loadFromStorage('tags', []))
-  const allKnownTags = ref(loadFromStorage('allKnownTags', dummyTags))
-
-  const allTags = computed(() => tags.value)
 
   const getTagColors = (colorName) => {
     const color = colors.find(c => c.name === colorName)
@@ -73,54 +69,21 @@ export const useTagsStore = defineStore('tags', () => {
       .sort((a, b) => a.label.localeCompare(b.label))
   }
 
-  const saveToStorage = () => {
-    try {
-      localStorage.setItem('tags', JSON.stringify(tags.value))
-      localStorage.setItem('allKnownTags', JSON.stringify(allKnownTags.value))
-    } catch (e) {
-      console.error('Error saving to localStorage:', e)
-    }
+
+  const addTag = (newTag) => {
+    const tag = {id: newTag.id, label: newTag.name, color: colors[Math.floor(Math.random() * colors.length)].name}
+    allKnownTags.value.push(tag)
+    return newTag
   }
 
-  const addTag = (label) => {
-    if (!label || label.trim() === '') return null
-    const trimmedLabel = label.trim()
-
-    const existingTag = tags.value.find(
-      tag => tag.label.toLowerCase() === trimmedLabel.toLowerCase()
-    )
-    if (existingTag) return existingTag
-
-    const knownTag = allKnownTags.value.find(
-      tag => tag.label.toLowerCase() === trimmedLabel.toLowerCase()
-    )
-    if (knownTag) {
-      tags.value.push(knownTag)
-      saveToStorage()
-      return knownTag
-    }
-
-    const newId = allKnownTags.value.length > 0
-      ? Math.max(...allKnownTags.value.map(t => t.id)) + 1
-      : 1
-
-    const randomColor = colors[Math.floor(Math.random() * colors.length)].name
-
-    const newTag = {
-      id: newId,
-      label: trimmedLabel,
-      color: randomColor
-    }
-
-    tags.value.push(newTag)
-    allKnownTags.value.push(newTag)
-    saveToStorage()
-    return newTag
+  const selectTag = (tagId) => {
+    const tag = allKnownTags.value.find(tag => tag.id === tagId)
+    if (!tag) return
+    tags.value.push(tag)
   }
 
   const removeTag = (tagId) => {
     tags.value = tags.value.filter(tag => tag.id !== tagId)
-    saveToStorage()
   }
 
   return {
@@ -131,6 +94,8 @@ export const useTagsStore = defineStore('tags', () => {
     getTagColors,
     searchTags,
     addTag,
-    removeTag
+    removeTag,
+    selectTag,
+    fetchAllTags
   }
 })

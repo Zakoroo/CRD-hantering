@@ -1,9 +1,13 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTagsStore } from '../stores/tags'
 
 // Store
 const tagsStore = useTagsStore()
+
+onMounted(() => {
+  tagsStore.fetchAllTags()
+})
 
 // State för tags från store
 const tags = computed(() => tagsStore.allTags)
@@ -24,12 +28,6 @@ const removeTag = (tagId) => {
   tagsStore.removeTag(tagId)
 }
 
-const toggleInput = () => {
-  showInput.value = !showInput.value
-  if (showInput.value) {
-    setTimeout(() => document.getElementById('new-tag-input')?.focus(), 50)
-  }
-}
 
 const handleEnter = (event) => {
   if (event.key === 'Enter' && newTagLabel.value.trim()) {

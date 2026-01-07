@@ -59,7 +59,7 @@
     </div>
 
     <div
-      v-if="!isArchitecture"
+      v-if="!isArchitecture && !props.isCreating"
       class="flex gap-6 px-4 pt-3 border-b text-xs font-semibold"
     >
       <button
@@ -72,6 +72,24 @@
             : 'border-transparent font-semibold hover:text-gray-700 cursor-pointer'
         ]"
         @click="setTab(tab)"
+      >
+        {{ tab }}
+      </button>
+    </div>
+    <div
+      v-if="!isArchitecture && props.isCreating"
+      class="flex gap-6 px-4 pt-3 border-b text-xs font-semibold"
+    >
+      <button
+        v-for="tab in tabs"
+        :key="tab"
+        class="pb-2 border-b-2 transition-colors"
+        :class="[
+          activeImportance === tab
+            ? 'border-blue-500 text-blue-600'
+            : 'border-transparent font-semibold hover:text-gray-700 cursor-pointer'
+        ]"
+        @click="setTab(tabs[0])"
       >
         {{ tab }}
       </button>
@@ -144,7 +162,7 @@
                hover:bg-green-700 hover:border-green-800
                active:scale-95 active:bg-green-800
                transition transform"
-        @click="saveAllChanges"
+        @click="saveAllChanges()"
       >
         Save all changes
       </button>
@@ -178,6 +196,8 @@ import { useRequirementsStore } from "../stores/requirements";
 import { useTagsStore } from "../stores/tags";
 import { useProductStore } from "../stores/product";
 import { useNavigationStore } from "../stores/navigation";
+import { tagService } from "@/services/tagService";
+import { requirementService } from "@/services/requirementService";
 
 const props = defineProps({
   requirementId: {
@@ -194,7 +214,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["close", "created", "navigate-back"]);
+const emit = defineEmits(["close", "created", "navigate-back", "error"]);
 
 const requirementsStore = useRequirementsStore();
 const tagsStore = useTagsStore();
@@ -229,8 +249,9 @@ const baseRequirement = computed(() =>
 
 const isArchitecture = computed(
   () =>
-    !props.isCreating &&
-    baseRequirement.value?.importance === "ARCHITECTURE"
+    (!props.isCreating &&
+    baseRequirement.value?.importance === "ARCHITECTURE") ||
+    (props.temporaryRequirement.importance === "ARCHITECTURE" && props.isCreating)
 );
 
 // Delete meddelande med radbrytning
@@ -348,6 +369,7 @@ const linkedArchitectures = computed(() => {
   if (isArchitecture.value) return [];
   const allArchs = requirementsStore.architectures || [];
   return allArchs.filter((a) => draftLinkedArchitectureIds.value.includes(a.id));
+
 });
 
 const availableArchitectures = computed(() => {
@@ -425,6 +447,7 @@ function updateDescription(newDesc) {
 
 function updateTags(newTags) {
   draftTags.value = newTags;
+  ensureTagsExistFromDraft();
 }
 
 function updateAttachments(newAtt) {
@@ -481,16 +504,11 @@ function ensureTagsExistFromDraft() {
     .filter(Boolean);
 
   for (const label of labels) {
-    tagsStore.addTag(label);
+    if (!tagsStore.allKnownTags.some((t) => t.label === label)) {
+      console.log("Creating missing tag:", label);
+      tagService.create(label);
+    }
   }
-}
-
-function nextId() {
-  const all = requirementsStore.requirements || [];
-  const maxId = all.length
-    ? Math.max(...all.map((r) => Number(r.id) || 0))
-    : 0;
-  return maxId + 1;
 }
 
 function getInheritedProductIdsForGroup(groupId) {
@@ -507,100 +525,77 @@ function getInheritedProductIdsForGroup(groupId) {
   return siblings.length ? [...siblings[0].productIds] : [];
 }
 
-function saveAllChanges() {
+async function saveAllChanges() {
+  const tags = tagsStore.allKnownTags.filter((t) => draftTags.value.includes(t.label));
+  const tagIds = tags.map((t) => t.id);
+  ensureTagsExistFromDraft();
+  if (draftProductIds.value.length === 0 && !isArchitecture.value && props.isCreating){ 
+    emit("error", "Please select at least one product.")
+    return
+  }
+
   if (props.isCreating) {
-    const all = requirementsStore.requirements || [];
-    const newId = nextId();
-
-    const maxGroupId = all.length
-      ? Math.max(...all.map((r) => Number(r.groupId) || 0))
-      : 0;
-    const newGroupId = maxGroupId + 1;
-
-    const importance = activeImportance.value || "MUST";
-
+    var importance = activeImportance.value || "MUST";;
+    if (props.temporaryRequirement.importance === "ARCHITECTURE") {
+      importance = "ARCHITECTURE";
+    }
     const newReq = {
-      id: newId,
-      groupId: newGroupId,
       importance,
       title: draftTitle.value,
       description: draftDescription.value,
-      tags: draftTags.value,
+      tagsIds: tagIds,
       attachments: draftAttachments.value,
       architectureIds: [...draftLinkedArchitectureIds.value],
       productIds: [...draftProductIds.value],
     };
 
-    requirementsStore.addRequirement(newReq);
-
-    ensureTagsExistFromDraft();
-
-    for (const archId of draftLinkedArchitectureIds.value) {
-      requirementsStore.linkArchitectureToRequirement(newId, archId);
+    const response = await requirementService.create(newReq);
+    if (response instanceof Error){
+      emit("error", "Failed: " + response.response.data.title[0]);
+      return;
     }
-
-    requirementsStore.syncProductsFromRequirement(newId);
-
-    emit("created", newId);
-    return;
+    
+    return close();
   }
 
-  if (!currentRequirement.value) return;
+  if (!currentRequirement.value) return close();
 
   if (isArchitecture.value) {
     if (!baseRequirement.value?.id) return;
 
     const archId = baseRequirement.value.id;
 
-    requirementsStore.updateRequirement(archId, {
+    const response = await requirementService.update(archId, {
       title: draftTitle.value,
       description: draftDescription.value,
-      tags: draftTags.value,
+      tagsIds: tagIds,
       attachments: draftAttachments.value,
       productIds: [...draftProductIds.value],
     });
 
-    ensureTagsExistFromDraft();
-
-    const existingReqIds =
-      requirementsStore
-        .getLinkedRequirementsForArchitecture(archId)
-        .map((r) => r.id) ?? [];
-
-    const desiredReqIds = draftLinkedRequirementIds.value;
-
-    for (const id of desiredReqIds) {
-      if (!existingReqIds.includes(id)) {
-        requirementsStore.linkArchitectureToRequirement(id, archId);
-      }
+    if (response instanceof Error){
+      emit("error", "Failed: " + response.response.data.title[0]);
+      return;
     }
 
-    for (const id of existingReqIds) {
-      if (!desiredReqIds.includes(id)) {
-        requirementsStore.unlinkArchitectureFromRequirement(id, archId);
-      }
-    }
-
-
-    return;
+    return close();
   }
 
   if (!currentRequirement.value.id) {
     if (!baseRequirement.value?.groupId) return;
-
-    const newId = nextId();
     const groupId = baseRequirement.value.groupId;
     const importance = activeImportance.value;
 
     const inherited = getInheritedProductIdsForGroup(groupId);
 
+
+
     const newReq = {
-      id: newId,
       groupId,
       importance,
       title: draftTitle.value,
       description: draftDescription.value,
-      tags: draftTags.value,
+      tagsIds: tagIds,
       attachments: draftAttachments.value,
       architectureIds: [...draftLinkedArchitectureIds.value],
       productIds:
@@ -609,50 +604,31 @@ function saveAllChanges() {
           : inherited,
     };
 
-    requirementsStore.addRequirement(newReq);
-
-    ensureTagsExistFromDraft();
-
-    for (const archId of draftLinkedArchitectureIds.value) {
-      requirementsStore.linkArchitectureToRequirement(newId, archId);
+    const response = await requirementService.create(newReq);
+    if (response instanceof Error){
+      emit("error", "Failed: " + response.response.data.title[0]);
+      return;
     }
 
-    requirementsStore.syncProductsFromRequirement(newId);
-
-    return;
+    return close();
   }
 
   const reqId = currentRequirement.value.id;
 
-  requirementsStore.updateRequirement(reqId, {
-    title: draftTitle.value,
-    description: draftDescription.value,
-    tags: draftTags.value,
-    attachments: draftAttachments.value,
-    productIds: [...draftProductIds.value],
-  });
 
-  ensureTagsExistFromDraft();
+  const response = await requirementService.update(reqId, {
+      title: draftTitle.value,
+      description: draftDescription.value,
+      tagsIds: tagIds,
+      attachments: draftAttachments.value,
+      productIds: [...draftProductIds.value],
+    });
 
-  const existingArchIds =
-    requirementsStore
-      .getLinkedArchitecturesForRequirement(reqId)
-      .map((a) => a.id) ?? [];
-  const desiredArchIds = draftLinkedArchitectureIds.value;
-
-  for (const id of desiredArchIds) {
-    if (!existingArchIds.includes(id)) {
-      requirementsStore.linkArchitectureToRequirement(reqId, id);
+    if (response instanceof Error){
+      emit("error", "Failed: " + response.response.data.title[0]);
+      return;
     }
-  }
-
-  for (const id of existingArchIds) {
-    if (!desiredArchIds.includes(id)) {
-      requirementsStore.unlinkArchitectureFromRequirement(reqId, id);
-    }
-  }
-
-  requirementsStore.syncProductsFromRequirement(reqId);
+    return close();
 }
 
 onMounted(() => {
@@ -692,7 +668,7 @@ function handleDeleteConfirm() {
     return;
   }
 
-  requirementsStore.removeRequirement(idToDelete);
+  requirementService.delete(idToDelete);
 
   close();
 }

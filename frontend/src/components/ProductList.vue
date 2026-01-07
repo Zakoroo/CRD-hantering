@@ -1,15 +1,21 @@
 <script setup>
+import { productService } from '@/services/productService'
 import { useProductStore } from '@/stores/product'
+import { useRequirementsStore } from '@/stores/requirements'
 import { Checkbox } from 'primevue'
 import { computed, onMounted, ref } from 'vue'
 
-const emit = defineEmits(['select-product'])
+const emit = defineEmits(['select-product', 'error'])
 
 const productStore = useProductStore()
+const requirementsStore = useRequirementsStore()
 const productsWithStatus = computed(() => productStore.getProductsWithStatus)
 const showInput = ref(false)
 const inputRef = ref(null)
 
+onMounted(() => {
+  productStore.fetchProducts()
+})
 const sortedProducts = computed(() => {
   const listCopy = [...productsWithStatus.value]
 
@@ -23,6 +29,7 @@ const sortedProducts = computed(() => {
 
 const toggleSelection = (productId, isChecked) => {
   productStore.toggleProductSelection(productId, isChecked)
+  if(isChecked) requirementsStore.fetchRequirements(productId)
 }
 
 const selectProduct = (productId) => {
@@ -36,13 +43,17 @@ const toggleInput = () => {
   }
 }
 
-const handleEnter = (event) => {
+const handleEnter = async (event) => {
   if (event.key === 'Enter') {
     const productName = inputRef.value.value
     if (productName.trim() === '') return
-    const newProduct = { id: productStore.products.length + 1, name: productName }
+    const newProductTitle = productName
     showInput.value = false
-    productStore.addProduct(newProduct)
+    const response = await productService.create(newProductTitle)
+    if ( response instanceof Error ) {
+      emit('error', 'Failed: ' + response.response.data.title[0])
+      return
+    }
   }
 }
 
@@ -55,21 +66,6 @@ const handleBlur = () => {
 }
 
 
-// TODO: remove and use products fetched from backend
-//Test to initialize products
-onMounted(() => {
-  if (productStore.products.length > 0) return
-  const productsList = []
-  for (let i = 1; i <= 10; i++) {
-    const productName = `Product Item ${i}`
-
-    productsList.push({
-      id: i,
-      name: productName,
-    })
-  }
-  productStore.setProducts(productsList)
-})
 </script>
 
 <template>
@@ -130,7 +126,7 @@ onMounted(() => {
           class="flex-1 cursor-pointer hover:text-blue-600"
           @click="selectProduct(product.id)"
         >
-          {{ product.name }}
+          {{ product.title }}
         </div>
       </div>
     </TransitionGroup>

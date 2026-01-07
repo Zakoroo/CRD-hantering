@@ -6,8 +6,18 @@ import { useProductStore } from '@/stores/product'
 import { useTagsStore } from '@/stores/tags'
 import { useRequirementsStore } from '@/stores/requirements'
 import ItemCard from './ItemCard.vue'
+import axios from 'axios'
 
 const emit = defineEmits(['create-requirement', 'select-requirement'])
+
+const server = window.location.hostname
+const devMode = import.meta.env.DEV
+async function seedDatabase() {
+  const api = axios.create({ baseURL: `http://${server}:8000/api/populate` })
+  await api.get()
+  productStore.fetchProducts()
+  tagsStore.fetchAllTags()
+}
 
 const tagsStore = useTagsStore()
 const productStore = useProductStore()
@@ -16,22 +26,30 @@ const products = computed(() => productStore.products)
 const selectedProductIds = computed(() => productStore.selectedProductIds)
 const notSelectedProducts = computed(() =>
   products.value.filter((p) => !selectedProductIds.value.includes(p.id)),
-) 
+)
 const allTags = computed(() => tagsStore.allKnownTags)
 const selectedTags = computed(() => tagsStore.tags)
 const notSelectedTags = computed(() => {
-  const selectedIds = selectedTags.value.map(t => t.id)
-  return allTags.value.filter(
-    (tag) => !selectedIds.includes(tag.id),
-  )
+  const selectedIds = selectedTags.value.map((t) => t.id)
+  return allTags.value.filter((tag) => !selectedIds.includes(tag.id))
 })
 const searchTerms = computed(() => [
   { name: 'Tags', list: notSelectedTags.value },
-  { name: 'Products', list: notSelectedProducts.value},
+  { name: 'Products', list: notSelectedProducts.value },
+
   { name: 'Architectures', list: requirementsStore.architectures },
-  { name: 'MUST', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'MUST') },
-  { name: 'SHOULD', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'SHOULD') },
-  { name: 'COULD', list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'COULD') }
+  {
+    name: 'MUST',
+    list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'MUST'),
+  },
+  {
+    name: 'SHOULD',
+    list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'SHOULD'),
+  },
+  {
+    name: 'COULD',
+    list: requirementsStore.nonArchitectureRequirements.filter((r) => r.importance === 'COULD'),
+  },
 ])
 
 const showRequirementDetail = ref(false)
@@ -57,15 +75,16 @@ const search = (event) => {
         .filter((item) => item.name == activeTerm.value)
         .pop()
         ?.list.filter((item) =>
-          item.description
-            ? (item.description.toLowerCase().includes(query) ||
-                item.title.toLowerCase().includes(query))
-            : item.name
-              ? item.name.toLowerCase().includes(query)
+          item.description !== undefined
+            ? item.description.toLowerCase().includes(query) ||
+              item.title.toLowerCase().includes(query)
+            : item.title !== undefined
+              ? item.title.toLowerCase().includes(query)
               : item.label.toLowerCase().includes(query),
         )
   }
-  if (suggestions.length<1 && activeTerm.value == null) suggestions = searchTerms.value.map((item) => item.name)
+  if (suggestions.length < 1 && activeTerm.value == null)
+    suggestions = searchTerms.value.map((item) => item.name)
   filteredTerms.value = suggestions
 }
 const pickTerm = (event) => {
@@ -74,12 +93,14 @@ const pickTerm = (event) => {
   if (selectedTerm && activeTerm.value == null) {
     activeTerm.value = selectedTerm
     placeholderText.value = `Search in "${selectedTerm}"`
-    showRequirementDetail.value = ['MUST', 'SHOULD', 'COULD', 'Architectures'].includes(selectedTerm)
+    showRequirementDetail.value = ['MUST', 'SHOULD', 'COULD', 'Architectures'].includes(
+      selectedTerm,
+    )
   } else if (selectedTerm && activeTerm.value != null) {
     if (['MUST', 'SHOULD', 'COULD', 'Architectures'].includes(activeTerm.value)) {
       emit('select-requirement', selectedTerm.id)
     } else if (activeTerm.value === 'Tags') {
-      tagsStore.addTag(selectedTerm.label)
+      tagsStore.selectTag(selectedTerm.id)
     } else if (activeTerm.value === 'Products') {
       productStore.toggleProductSelection(selectedTerm.id, true)
     }
@@ -116,66 +137,68 @@ const handleRemoveTerm = (event) => {
         @click="emit('create-requirement')"
       />
     </div>
-    <div id="source-div" class="flex flex-wrap items-center pl-2 border flex-1 max-w-4xl rounded-lg border-gray-400
-           focus-within:border-gray-500 focus-within:ring-2 focus-within:ring-gray-200">
-      <i class="pi pi-search text-gray-500 absolute "></i>
+    <div
+      id="source-div"
+      class="flex flex-wrap items-center pl-2 border flex-1 max-w-4xl rounded-lg border-gray-400 focus-within:border-gray-500 focus-within:ring-2 focus-within:ring-gray-200"
+    >
+      <i class="pi pi-search text-gray-500 absolute"></i>
       <div class="ml-4 flex flex-row items-center w-full">
-      <Chip
-        v-if="activeTerm"
-        :label="activeTerm"
-        removable
-        @remove="removeTerm"
-        class="bg-indigo-100 text-indigo-700 h-8 ml-3"
-      />
+        <Chip
+          v-if="activeTerm"
+          :label="activeTerm"
+          removable
+          @remove="removeTerm"
+          class="bg-indigo-100 text-indigo-700 h-8 ml-3"
+        />
 
-      <AutoComplete
-        v-model="selectedItem"
-        forceSelection
-        completeOnFocus
-        :suggestions="filteredTerms"
-        @complete="search"
-        @item-select="pickTerm"
-        :placeholder="placeholderText"
-        class="grow border-0 w-full"
-        panel-class="max-h-[80%] overflow-y-scroll"
-        input-class="w-full"
-        input-style="border: none;"
-        scroll-height="max"
-        @keydown="handleRemoveTerm"
-        
-      >
-        <template #option="slotProps">
-          <div v-if="!showRequirementDetail">
-            <span class="font-medium text-lg">{{
-              slotProps.option.name || slotProps.option.label || slotProps.option
-            }}</span>
-          </div>
-          <div v-else class="w-full">
-            <ItemCard :requirement="slotProps.option" />
-          </div>
-        </template>
-        <template #header>
-          <div v-if="!activeTerm" class="font-medium px-3 py-2">Search in</div>
-        </template>
-      </AutoComplete>
+        <AutoComplete
+          v-model="selectedItem"
+          forceSelection
+          completeOnFocus
+          :suggestions="filteredTerms"
+          @complete="search"
+          @item-select="pickTerm"
+          :placeholder="placeholderText"
+          class="grow border-0 w-full"
+          panel-class="max-h-[80%] overflow-y-scroll"
+          input-class="w-full"
+          input-style="border: none;"
+          scroll-height="max"
+          @keydown="handleRemoveTerm"
+        >
+          <template #option="slotProps">
+            <div v-if="!showRequirementDetail">
+              <span class="font-medium text-lg">{{
+                slotProps.option.title || slotProps.option.label || slotProps.option
+              }}</span>
+            </div>
+            <div v-else class="w-full">
+              <ItemCard :requirement="slotProps.option" />
+            </div>
+          </template>
+          <template #header>
+            <div v-if="!activeTerm" class="font-medium px-3 py-2">Search in</div>
+          </template>
+        </AutoComplete>
       </div>
     </div>
+    <!--Only visible in devmode-->
+    <Button label="DevMode: Seed Database" class="add-requirement-btn" @click="seedDatabase" v-if="devMode" />
   </header>
 </template>
 
 <!-- CSS -->
 <style scoped>
 deep .p-autocomplete-list-container {
-    height: 100% !important; 
-    
-    overflow-y: visible !important;
+  height: 100% !important;
+
+  overflow-y: visible !important;
 }
 
 header {
   width: 100%;
   box-sizing: border-box;
 }
-
 </style>
 
 <style>
