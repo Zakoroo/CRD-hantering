@@ -45,7 +45,7 @@
       </div>
     </div>
 
-    <p v-else class="text-xs text-gray-500">
+    <p v-else class="text-xs text-gray-500 cursor-pointer" @click="startAddArchitecture">
       No architecture is linked to this requirement yet.
     </p>
 
@@ -106,9 +106,9 @@
       </div>
     </div>
 
-    <div v-if="linkedRequirements.length" class="space-y-1">
+    <div v-if="props.linkedRequirements.length" class="space-y-1">
       <div
-        v-for="req in linkedRequirements"
+        v-for="req in props.linkedRequirements"
         :key="req.id"
         class="px-2 py-1 rounded border border-gray-200 text-xs flex justify-between items-center hover:bg-gray-50 transition-colors"
       >
@@ -127,7 +127,7 @@
       </div>
     </div>
 
-    <p v-else class="text-xs text-gray-500">
+    <p v-else class="text-xs text-gray-500 cursor-pointer" @click="startAddRequirement">
       No requirements are linked to this architecture yet.
     </p>
 
@@ -259,8 +259,7 @@ function confirmAddRequirement() {
     addingRequirement.value = false;
     return;
   }
-
-  emit("add-requirement", Number(selectedRequirementId.value));
+  emit("add-requirement", selectedRequirementId.value);
 
   addingRequirement.value = false;
   selectedRequirementId.value = "";

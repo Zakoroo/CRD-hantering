@@ -27,7 +27,7 @@
 
       <button
         v-if="!addingTag"
-        class="inline-flex items-center gap-1 px-2 py-1 rounded border border-dashed border-gray-300 text-xs text-gray-600"
+        class="inline-flex items-center gap-1 px-2 py-1 rounded border cursor-pointer border-dashed border-gray-300 text-xs text-gray-600"
         @click="startAddTag"
       >
         + Add tag
@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { useTagsStore } from "../stores/tags";
 
 const props = defineProps({

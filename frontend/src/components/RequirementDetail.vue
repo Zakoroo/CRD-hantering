@@ -2,8 +2,7 @@
   <div class="fixed inset-0 bg-black/20 z-3" @click="close"></div>
 
   <aside
-    class="fixed top-0 right-0 h-full w-[500px] bg-white shadow-xl border border-gray-200
-           overflow-y-auto transition-transform duration-300 z-3"
+    class="fixed top-0 right-0 h-full w-[500px] bg-white shadow-xl border border-gray-200 overflow-y-auto transition-transform duration-300 z-3"
     :class="{ 'translate-x-0': open, 'translate-x-full': !open }"
     @click.stop
   >
@@ -19,8 +18,11 @@
         </button>
 
         <h2 class="font-semibold text-base">
-          <span v-if="!editingTitle">
-            {{ draftTitle }}
+          <span v-if="!editingTitle" class="" @click="changeTitle">
+            <template v-if="draftTitle">
+              {{ draftTitle }}
+            </template>
+            <span v-else class=" text-l font-normal text-gray-500 cursor-pointer" @click="changeTitle"> Click to add title... </span>
           </span>
           <input
             v-else
@@ -35,20 +37,12 @@
 
       <div class="flex items-center gap-2">
         <div class="relative">
-          <button
-            class="text-lg h leading-none px-1"
-            @click.stop="toggleTitleMenu"
-          >
-            ⋮
-          </button>
+          <button class="text-lg h leading-none px-1" @click.stop="toggleTitleMenu">⋮</button>
           <div
             v-if="showTitleMenu"
             class="absolute right-0 mt-1 w-32 bg-white border border-gray-200 rounded shadow text-xs z-10"
           >
-            <button
-              class="block w-full text-left px-2 py-1 hover:bg-gray-100"
-              @click="changeTitle"
-            >
+            <button class="block w-full text-left px-2 py-1 hover:bg-gray-100" @click="changeTitle">
               Change title
             </button>
           </div>
@@ -69,7 +63,7 @@
         :class="[
           activeImportance === tab
             ? 'border-blue-500 text-blue-600'
-            : 'border-transparent font-semibold hover:text-gray-700 cursor-pointer'
+            : 'border-transparent font-semibold hover:text-gray-700 cursor-pointer',
         ]"
         @click="setTab(tab)"
       >
@@ -87,7 +81,7 @@
         :class="[
           activeImportance === tab
             ? 'border-blue-500 text-blue-600'
-            : 'border-transparent font-semibold hover:text-gray-700 cursor-pointer'
+            : 'border-transparent font-semibold hover:text-gray-700 cursor-pointer',
         ]"
         @click="setTab(tabs[0])"
       >
@@ -101,10 +95,7 @@
         @update:description="updateDescription"
       />
 
-      <RequirementTagsSection
-        :tags="draftTags"
-        @update:tags="updateTags"
-      />
+      <RequirementTagsSection :tags="draftTags" @update:tags="updateTags" />
 
       <RequirementProductsSection
         :linked-products="linkedProducts"
@@ -141,15 +132,14 @@
       <!-- uppdatera MUST SHOULD COULD med något speciellt :) -->
     </div>
 
-    <div class="px-4 py-3 border-t flex items-center" :class="canDelete ? 'justify-between' : 'justify-end'">
+    <div
+      class="px-4 py-3 border-t flex items-center"
+      :class="canDelete ? 'justify-between' : 'justify-end'"
+    >
       <!-- delete button - visas bara om det finns något att ta bort -->
       <button
         v-if="canDelete"
-        class="px-3 py-1 text-xs font-semibold rounded
-               bg-red-600 text-white border border-red-700
-               hover:bg-red-700 hover:border-red-800
-               active:scale-95 active:bg-red-800
-               transition transform"
+        class="px-3 py-1 text-xs font-semibold rounded bg-red-600 text-white border border-red-700 hover:bg-red-700 hover:border-red-800 active:scale-95 active:bg-red-800 transition transform"
         @click="openDeleteConfirm"
       >
         Delete
@@ -157,11 +147,7 @@
 
       <!-- Save button-->
       <button
-        class="px-3 py-1 text-xs font-semibold rounded
-               bg-green-600 text-white border border-green-700
-               hover:bg-green-700 hover:border-green-800
-               active:scale-95 active:bg-green-800
-               transition transform"
+        class="px-3 py-1 text-xs font-semibold rounded bg-green-600 text-white border border-green-700 hover:bg-green-700 hover:border-green-800 active:scale-95 active:bg-green-800 transition transform"
         @click="saveAllChanges()"
       >
         Save all changes
@@ -183,21 +169,21 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch, computed } from "vue";
+import { onMounted, ref, watch, computed } from 'vue'
 
-import RequirementDescriptionSection from "./RequirementDescriptionSection.vue";
-import RequirementTagsSection from "./RequirementTagsSection.vue";
-import RequirementAttachmentsSection from "./RequirementAttachmentsSection.vue";
-import RequirementLinksSection from "./RequirementLinksSection.vue";
-import RequirementProductsSection from "./RequirementProductsSection.vue";
-import ConfirmDialog from "./ConfirmDialog.vue";
+import RequirementDescriptionSection from './RequirementDescriptionSection.vue'
+import RequirementTagsSection from './RequirementTagsSection.vue'
+import RequirementAttachmentsSection from './RequirementAttachmentsSection.vue'
+import RequirementLinksSection from './RequirementLinksSection.vue'
+import RequirementProductsSection from './RequirementProductsSection.vue'
+import ConfirmDialog from './ConfirmDialog.vue'
 
-import { useRequirementsStore } from "../stores/requirements";
-import { useTagsStore } from "../stores/tags";
-import { useProductStore } from "../stores/product";
-import { useNavigationStore } from "../stores/navigation";
-import { tagService } from "@/services/tagService";
-import { requirementService } from "@/services/requirementService";
+import { useRequirementsStore } from '../stores/requirements'
+import { useTagsStore } from '../stores/tags'
+import { useProductStore } from '../stores/product'
+import { useNavigationStore } from '../stores/navigation'
+import { tagService } from '@/services/tagService'
+import { requirementService } from '@/services/requirementService'
 
 const props = defineProps({
   requirementId: {
@@ -212,332 +198,328 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
-});
+})
 
-const emit = defineEmits(["close", "created", "navigate-back", "error"]);
+const emit = defineEmits(['close', 'created', 'navigate-back', 'error'])
 
-const requirementsStore = useRequirementsStore();
-const tagsStore = useTagsStore();
-const productStore = useProductStore();
-const navigationStore = useNavigationStore();
+const requirementsStore = useRequirementsStore()
+const tagsStore = useTagsStore()
+const productStore = useProductStore()
+const navigationStore = useNavigationStore()
 
-const open = ref(false);
-const tabs = ["MUST", "SHOULD", "COULD"];
+const open = ref(false)
+const tabs = ['MUST', 'SHOULD', 'COULD']
 
-const showTitleMenu = ref(false);
-const editingTitle = ref(false);
+const showTitleMenu = ref(false)
+const editingTitle = ref(false)
 
 // State för delete-bekräftelse dialog
-const showDeleteConfirm = ref(false);
+const showDeleteConfirm = ref(false)
 
-const activeImportance = ref("MUST");
+const activeImportance = ref('MUST')
 
-const draftTitle = ref("");
-const draftDescription = ref("");
-const draftTags = ref("");
-const draftAttachments = ref(null);
-const draftProductIds = ref([]);
+const draftTitle = ref('')
+const draftDescription = ref('')
+const draftTags = ref('')
+const draftAttachments = ref(null)
+const draftProductIds = ref([])
 
-const draftLinkedArchitectureIds = ref([]);
-const draftLinkedRequirementIds = ref([]);
+const draftLinkedArchitectureIds = ref([])
+const draftLinkedRequirementIds = ref([])
 
 const baseRequirement = computed(() =>
-  props.requirementId != null
-    ? requirementsStore.getById(props.requirementId)
-    : null
-);
+  props.requirementId != null ? requirementsStore.getById(props.requirementId) : null,
+)
 
 const isArchitecture = computed(
   () =>
-    (!props.isCreating &&
-    baseRequirement.value?.importance === "ARCHITECTURE") ||
-    (props.temporaryRequirement.importance === "ARCHITECTURE" && props.isCreating)
-);
+    (!props.isCreating && baseRequirement.value?.importance === 'ARCHITECTURE') ||
+    (props.temporaryRequirement.importance === 'ARCHITECTURE' && props.isCreating),
+)
 
 // Delete meddelande med radbrytning
 const deleteMessage = computed(() => {
   return `Are you sure you want to delete:
-'${draftTitle.value}'?`;
-});
+'${draftTitle.value}'?`
+})
 
 const makeMissingRequirement = (groupId) => ({
   id: null,
   groupId: groupId ?? null,
   importance: activeImportance.value,
-  title: "",
-  description: "",
+  title: '',
+  description: '',
   attachments: null,
-  tags: "",
+  tags: '',
   architectureIds: [],
   productIds: [],
-});
+})
 
 const currentRequirement = computed(() => {
-  if (props.isCreating) return null;
+  if (props.isCreating) return null
 
-  if (!baseRequirement.value) return makeMissingRequirement(null);
+  if (!baseRequirement.value) return makeMissingRequirement(null)
 
-  if (isArchitecture.value) return baseRequirement.value;
+  if (isArchitecture.value) return baseRequirement.value
 
-  const groupId = baseRequirement.value.groupId;
+  const groupId = baseRequirement.value.groupId
 
   const match = requirementsStore.requirements.find(
-    (r) => r.groupId === groupId && r.importance === activeImportance.value
-  );
+    (r) => r.groupId === groupId && r.importance === activeImportance.value,
+  )
 
-  return match || makeMissingRequirement(groupId);
-});
+  return match || makeMissingRequirement(groupId)
+})
 
 watch(
   () => baseRequirement.value,
   (newReq) => {
-    if (props.isCreating) return;
+    if (props.isCreating) return
 
-    if (newReq && newReq.importance && newReq.importance !== "ARCHITECTURE") {
-      activeImportance.value = newReq.importance;
+    if (newReq && newReq.importance && newReq.importance !== 'ARCHITECTURE') {
+      activeImportance.value = newReq.importance
     }
   },
-  { immediate: true }
-);
+  { immediate: true },
+)
 
 watch(
   () => currentRequirement.value,
   (req) => {
     if (props.isCreating) {
-      draftTitle.value = props.temporaryRequirement.title ?? "";
-      draftDescription.value = props.temporaryRequirement.description ?? "";
-      draftTags.value = props.temporaryRequirement.tags ?? "";
-      draftAttachments.value = props.temporaryRequirement.attachments ?? null;
+      draftTitle.value = props.temporaryRequirement.title ?? ''
+      draftDescription.value = props.temporaryRequirement.description ?? ''
+      draftTags.value = props.temporaryRequirement.tags ?? ''
+      draftAttachments.value = props.temporaryRequirement.attachments ?? null
 
-      draftLinkedArchitectureIds.value =
-        props.temporaryRequirement.architectureIds?.slice() ?? [];
+      draftLinkedArchitectureIds.value = props.temporaryRequirement.architectureIds?.slice() ?? []
       draftLinkedRequirementIds.value =
-        props.temporaryRequirement.linkedRequirementIds?.slice() ?? [];
+        props.temporaryRequirement.linkedRequirementIds?.slice() ?? []
 
-      draftProductIds.value =
-        props.temporaryRequirement.productIds?.slice() ?? [];
+      draftProductIds.value = props.temporaryRequirement.productIds?.slice() ?? []
 
-      return;
+      return
     }
 
     if (!req) {
-      draftTitle.value = "";
-      draftDescription.value = "";
-      draftTags.value = "";
-      draftAttachments.value = null;
+      draftTitle.value = ''
+      draftDescription.value = ''
+      draftTags.value = ''
+      draftAttachments.value = null
 
-      draftLinkedArchitectureIds.value = [];
-      draftLinkedRequirementIds.value = [];
-      draftProductIds.value = [];
+      draftLinkedArchitectureIds.value = []
+      draftLinkedRequirementIds.value = []
+      draftProductIds.value = []
 
-      return;
+      return
     }
 
-    draftTitle.value = req.title ?? "";
-    draftDescription.value = req.description ?? "";
-    draftTags.value = req.tags ?? "";
-    draftAttachments.value = req.attachments ?? null;
-    draftProductIds.value = Array.isArray(req.productIds) ? req.productIds.slice() : [];
+    draftTitle.value = req.title ?? ''
+    draftDescription.value = req.description ?? ''
+    draftTags.value = req.tags ?? ''
+    draftAttachments.value = req.attachments ?? null
+    draftProductIds.value = Array.isArray(req.productIds) ? req.productIds.slice() : []
 
     if (!isArchitecture.value && req.id) {
-      const linked = requirementsStore.getLinkedArchitecturesForRequirement(req.id);
-      draftLinkedArchitectureIds.value = linked.map((a) => a.id);
+      const linked = requirementsStore.getLinkedArchitecturesForRequirement(req.id)
+      draftLinkedArchitectureIds.value = linked.map((a) => a.id)
     } else if (!isArchitecture.value) {
-      draftLinkedArchitectureIds.value = [];
+      draftLinkedArchitectureIds.value = []
+    } else if (isArchitecture.value && req.id) {
+      const linkedSet = new Set(requirementsStore.getLinkedRequirementsForArchitecture(req.id))
+      const linked = Array.from(linkedSet)
+      console.log(linked)
+      draftLinkedRequirementIds.value = linked.map((a) => a.id)
+    } else {
+      draftLinkedRequirementIds.value = []
     }
   },
-  { immediate: true }
-);
+  { immediate: true },
+)
 
 watch(
   () => baseRequirement.value,
   (req) => {
-    if (props.isCreating) return;
+    if (props.isCreating) return
 
     if (isArchitecture.value && req && req.id) {
-      const linkedReqs =
-        requirementsStore.getLinkedRequirementsForArchitecture(req.id);
-      draftLinkedRequirementIds.value = linkedReqs.map((r) => r.id);
+      const linkedReqs = requirementsStore.getLinkedRequirementsForArchitecture(req.id)
+      draftLinkedRequirementIds.value = linkedReqs.map((r) => r.id)
     } else if (isArchitecture.value) {
-      draftLinkedRequirementIds.value = [];
+      draftLinkedRequirementIds.value = []
     }
   },
-  { immediate: true }
-);
+  { immediate: true },
+)
 
 const linkedArchitectures = computed(() => {
-  if (isArchitecture.value) return [];
-  const allArchs = requirementsStore.architectures || [];
-  return allArchs.filter((a) => draftLinkedArchitectureIds.value.includes(a.id));
-
-});
+  if (isArchitecture.value) return []
+  const allArchs = requirementsStore.architectures || []
+  return allArchs.filter((a) => draftLinkedArchitectureIds.value.includes(a.id))
+})
 
 const availableArchitectures = computed(() => {
-  if (isArchitecture.value) return [];
-  const allArchs = requirementsStore.architectures || [];
-  return allArchs.filter((a) => !draftLinkedArchitectureIds.value.includes(a.id));
-});
+  if (isArchitecture.value) return []
+  const allArchs = requirementsStore.architectures || []
+  return allArchs.filter((a) => !draftLinkedArchitectureIds.value.includes(a.id))
+})
 
 const linkedRequirements = computed(() => {
-  if (!isArchitecture.value || !baseRequirement.value?.id) return [];
-  const allReqs = requirementsStore.nonArchitectureRequirements || [];
-  return allReqs.filter((r) => draftLinkedRequirementIds.value.includes(r.id));
-});
+  if (!isArchitecture.value) return []
+  const allReqs = requirementsStore.nonArchitectureRequirements || []
+  console.log(draftLinkedRequirementIds.value)
+  return allReqs.filter((r) => draftLinkedRequirementIds.value.includes(r.id))
+})
 
 const availableRequirements = computed(() => {
-  if (!isArchitecture.value || !baseRequirement.value?.id) return [];
-  const allReqs = requirementsStore.nonArchitectureRequirements || [];
-  return allReqs.filter((r) => !draftLinkedRequirementIds.value.includes(r.id));
-});
+  if (!isArchitecture.value ) return []
+  const allReqs = requirementsStore.nonArchitectureRequirements || []
+  return allReqs.filter((r) => !draftLinkedRequirementIds.value.includes(r.id))
+})
 
 const linkedProducts = computed(() => {
-  const all = productStore.products || [];
-  return all.filter((p) => draftProductIds.value.includes(p.id));
-});
+  const all = productStore.products || []
+  return all.filter((p) => draftProductIds.value.includes(p.id))
+})
 
 const availableProducts = computed(() => {
-  const all = productStore.products || [];
-  return all.filter((p) => !draftProductIds.value.includes(p.id));
-});
+  const all = productStore.products || []
+  return all.filter((p) => !draftProductIds.value.includes(p.id))
+})
 
 const canDelete = computed(() => {
-  if (props.isCreating) return false;
+  if (props.isCreating) return false
 
-  const idToDelete = isArchitecture.value
-    ? baseRequirement.value?.id
-    : currentRequirement.value?.id;
+  const idToDelete = isArchitecture.value ? baseRequirement.value?.id : currentRequirement.value?.id
 
-  return !!idToDelete;
-});
+  return !!idToDelete
+})
 
 function addProduct(productId) {
-  const id = Number(productId);
+  const id = Number(productId)
   if (!draftProductIds.value.includes(id)) {
-    draftProductIds.value.push(id);
+    draftProductIds.value.push(id)
   }
 }
 
 function removeProduct(productId) {
-  const id = Number(productId);
-  draftProductIds.value = draftProductIds.value.filter((x) => x !== id);
+  const id = Number(productId)
+  draftProductIds.value = draftProductIds.value.filter((x) => x !== id)
 }
 
 function resetMenus() {
-  showTitleMenu.value = false;
+  showTitleMenu.value = false
 }
 
 function toggleTitleMenu() {
-  const prev = showTitleMenu.value;
-  resetMenus();
-  showTitleMenu.value = !prev;
+  const prev = showTitleMenu.value
+  resetMenus()
+  showTitleMenu.value = !prev
 }
 
 function changeTitle() {
-  editingTitle.value = true;
-  resetMenus();
+  editingTitle.value = true
+  resetMenus()
 }
 
 function stopEditTitle() {
-  editingTitle.value = false;
+  editingTitle.value = false
 }
 
 function updateDescription(newDesc) {
-  draftDescription.value = newDesc;
+  draftDescription.value = newDesc
 }
 
 function updateTags(newTags) {
-  draftTags.value = newTags;
-  ensureTagsExistFromDraft();
+  draftTags.value = newTags
+  ensureTagsExistFromDraft()
 }
 
 function updateAttachments(newAtt) {
-  draftAttachments.value = newAtt;
+  draftAttachments.value = newAtt
 }
 
 function addArchitecture(archId) {
-  const id = Number(archId);
+  const id = Number(archId)
   if (!draftLinkedArchitectureIds.value.includes(id)) {
-    draftLinkedArchitectureIds.value.push(id);
+    draftLinkedArchitectureIds.value.push(id)
   }
 }
 
 function removeArchitecture(archId) {
-  const id = Number(archId);
-  draftLinkedArchitectureIds.value = draftLinkedArchitectureIds.value.filter(
-    (x) => x !== id
-  );
+  const id = Number(archId)
+  draftLinkedArchitectureIds.value = draftLinkedArchitectureIds.value.filter((x) => x !== id)
 }
 
 function addRequirement(reqId) {
-  const id = Number(reqId);
+  const id = Number(reqId)
   if (!draftLinkedRequirementIds.value.includes(id)) {
-    draftLinkedRequirementIds.value.push(id);
+    draftLinkedRequirementIds.value.push(id)
   }
+  console.log(draftLinkedRequirementIds.value)
 }
 
 function removeRequirement(reqId) {
-  const id = Number(reqId);
-  draftLinkedRequirementIds.value = draftLinkedRequirementIds.value.filter(
-    (x) => x !== id
-  );
+  const id = Number(reqId)
+  draftLinkedRequirementIds.value = draftLinkedRequirementIds.value.filter((x) => x !== id)
 }
 
 function navigateToArchitecture(archId) {
-  navigationStore.push({ type: 'requirement', id: Number(archId) });
-  emit("navigate-back", { type: 'requirement', id: Number(archId) });
+  navigationStore.push({ type: 'requirement', id: Number(archId) })
+  emit('navigate-back', { type: 'requirement', id: Number(archId) })
 }
 
 function navigateToRequirement(reqId) {
-  navigationStore.push({ type: 'requirement', id: Number(reqId) });
-  emit("navigate-back", { type: 'requirement', id: Number(reqId) });
+  navigationStore.push({ type: 'requirement', id: Number(reqId) })
+  emit('navigate-back', { type: 'requirement', id: Number(reqId) })
 }
 
 function setTab(tab) {
-  activeImportance.value = tab;
+  activeImportance.value = tab
 }
 
 function ensureTagsExistFromDraft() {
-  const rawTagString = draftTags.value || "";
+  const rawTagString = draftTags.value || ''
   const labels = rawTagString
-    .split(",")
+    .split(',')
     .map((t) => t.trim())
-    .filter(Boolean);
+    .filter(Boolean)
 
   for (const label of labels) {
     if (!tagsStore.allKnownTags.some((t) => t.label === label)) {
-      console.log("Creating missing tag:", label);
-      tagService.create(label);
+      console.log('Creating missing tag:', label)
+      tagService.create(label)
     }
   }
 }
 
 function getInheritedProductIdsForGroup(groupId) {
-  if (groupId == null) return [];
+  if (groupId == null) return []
 
   const siblings = (requirementsStore.requirements || []).filter(
     (r) =>
       r.groupId === groupId &&
-      r.importance !== "ARCHITECTURE" &&
+      r.importance !== 'ARCHITECTURE' &&
       Array.isArray(r.productIds) &&
-      r.productIds.length > 0
-  );
+      r.productIds.length > 0,
+  )
 
-  return siblings.length ? [...siblings[0].productIds] : [];
+  return siblings.length ? [...siblings[0].productIds] : []
 }
 
 async function saveAllChanges() {
-  const tags = tagsStore.allKnownTags.filter((t) => draftTags.value.includes(t.label));
-  const tagIds = tags.map((t) => t.id);
-  ensureTagsExistFromDraft();
-  if (draftProductIds.value.length === 0 && !isArchitecture.value && props.isCreating){ 
-    emit("error", "Please select at least one product.")
+  const tags = tagsStore.allKnownTags.filter((t) => draftTags.value.includes(t.label))
+  const tagIds = tags.map((t) => t.id)
+  ensureTagsExistFromDraft()
+  if (draftProductIds.value.length === 0 && !isArchitecture.value && props.isCreating) {
+    emit('error', 'Please select at least one product.')
     return
   }
 
   if (props.isCreating) {
-    var importance = activeImportance.value || "MUST";;
-    if (props.temporaryRequirement.importance === "ARCHITECTURE") {
-      importance = "ARCHITECTURE";
+    var importance = activeImportance.value || 'MUST'
+    if (props.temporaryRequirement.importance === 'ARCHITECTURE') {
+      importance = 'ARCHITECTURE'
     }
     const newReq = {
       importance,
@@ -547,23 +529,24 @@ async function saveAllChanges() {
       attachments: draftAttachments.value,
       architectureIds: [...draftLinkedArchitectureIds.value],
       productIds: [...draftProductIds.value],
-    };
-
-    const response = await requirementService.create(newReq);
-    if (response instanceof Error){
-      emit("error", "Failed: " + response.response.data.title[0]);
-      return;
+      requirementIds: [...draftLinkedRequirementIds.value],
     }
-    
-    return close();
+
+    const response = await requirementService.create(newReq)
+    if (response instanceof Error) {
+      emit('error', 'Failed: ' + response.response.data.title[0])
+      return
+    }
+
+    return close()
   }
 
-  if (!currentRequirement.value) return close();
+  if (!currentRequirement.value) return close()
 
   if (isArchitecture.value) {
-    if (!baseRequirement.value?.id) return;
+    if (!baseRequirement.value?.id) return
 
-    const archId = baseRequirement.value.id;
+    const archId = baseRequirement.value.id
 
     const response = await requirementService.update(archId, {
       title: draftTitle.value,
@@ -571,24 +554,23 @@ async function saveAllChanges() {
       tagsIds: tagIds,
       attachments: draftAttachments.value,
       productIds: [...draftProductIds.value],
-    });
+      requirementIds: [...draftLinkedRequirementIds.value],
+    })
 
-    if (response instanceof Error){
-      emit("error", "Failed: " + response.response.data.title[0]);
-      return;
+    if (response instanceof Error) {
+      emit('error', 'Failed: ' + response.response.data.title[0])
+      return
     }
 
-    return close();
+    return close()
   }
 
   if (!currentRequirement.value.id) {
-    if (!baseRequirement.value?.groupId) return;
-    const groupId = baseRequirement.value.groupId;
-    const importance = activeImportance.value;
+    if (!baseRequirement.value?.groupId) return
+    const groupId = baseRequirement.value.groupId
+    const importance = activeImportance.value
 
-    const inherited = getInheritedProductIdsForGroup(groupId);
-
-
+    const inherited = getInheritedProductIdsForGroup(groupId)
 
     const newReq = {
       groupId,
@@ -598,78 +580,76 @@ async function saveAllChanges() {
       tagsIds: tagIds,
       attachments: draftAttachments.value,
       architectureIds: [...draftLinkedArchitectureIds.value],
-      productIds:
-        draftProductIds.value.length > 0
-          ? [...draftProductIds.value]
-          : inherited,
-    };
-
-    const response = await requirementService.create(newReq);
-    if (response instanceof Error){
-      emit("error", "Failed: " + response.response.data.title[0]);
-      return;
+      productIds: draftProductIds.value.length > 0 ? [...draftProductIds.value] : inherited,
     }
 
-    return close();
+    const response = await requirementService.create(newReq)
+    if (response instanceof Error) {
+      emit('error', 'Failed: ' + response.response.data.title[0])
+      return
+    }
+
+    return close()
   }
 
-  const reqId = currentRequirement.value.id;
-
+  const reqId = currentRequirement.value.id
 
   const response = await requirementService.update(reqId, {
-      title: draftTitle.value,
-      description: draftDescription.value,
-      tagsIds: tagIds,
-      attachments: draftAttachments.value,
-      productIds: [...draftProductIds.value],
-    });
+    title: draftTitle.value,
+    description: draftDescription.value,
+    tagsIds: tagIds,
+    attachments: draftAttachments.value,
+    productIds: [...draftProductIds.value],
+  })
 
-    if (response instanceof Error){
-      emit("error", "Failed: " + response.response.data.title[0]);
-      return;
-    }
-    return close();
+  if (response instanceof Error) {
+    emit('error', 'Failed: ' + response.response.data.title[0])
+    return
+  }
+  return close()
 }
 
 onMounted(() => {
   requestAnimationFrame(() => {
-    open.value = true;
-  });
-});
+    open.value = true
+  })
+})
 
 function close() {
-  open.value = false;
-  setTimeout(() => emit("close"), 300);
+  open.value = false
+  setTimeout(() => emit('close'), 300)
 }
 
 function goBack() {
-  const previousPanel = navigationStore.pop();
+  const previousPanel = navigationStore.pop()
 
   if (previousPanel) {
-    emit("navigate-back", previousPanel);
+    emit('navigate-back', previousPanel)
   } else {
-    close();
+    close()
   }
 }
 
 function openDeleteConfirm() {
-  showDeleteConfirm.value = true;
+  showDeleteConfirm.value = true
 }
 
 function handleDeleteConfirm() {
-  showDeleteConfirm.value = false;
+  showDeleteConfirm.value = false
 
   const idToDelete = props.isCreating
     ? null
-    : (isArchitecture.value ? baseRequirement.value?.id : currentRequirement.value?.id);
+    : isArchitecture.value
+      ? baseRequirement.value?.id
+      : currentRequirement.value?.id
 
   if (!idToDelete) {
-    close();
-    return;
+    close()
+    return
   }
 
-  requirementService.delete(idToDelete);
+  requirementService.delete(idToDelete)
 
-  close();
+  close()
 }
 </script>

@@ -24,7 +24,7 @@
 
       <div v-if="!addingAttachment" class="flex items-center">
         <button
-          class="flex items-center gap-1 px-2 py-1 border border-dashed border-gray-300 rounded text-xs text-gray-600"
+          class="flex items-center gap-1 px-2 py-1 border cursor-pointer border-dashed border-gray-300 rounded text-xs text-gray-600"
           @click="startAddAttachment"
         >
           + Add file

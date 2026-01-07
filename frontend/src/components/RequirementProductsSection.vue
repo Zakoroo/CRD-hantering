@@ -41,7 +41,7 @@
       </div>
     </div>
 
-    <p v-else class="text-xs text-gray-500">
+    <p v-else class="text-xs text-gray-500 cursor-pointer" @click="startAddingProducts">
       No products are linked to this item yet.
     </p>
 
