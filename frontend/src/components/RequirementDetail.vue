@@ -22,7 +22,13 @@
             <template v-if="draftTitle">
               {{ draftTitle }}
             </template>
-            <span v-else class=" text-l font-normal text-gray-500 cursor-pointer" @click="changeTitle"> Click to add title... </span>
+            <span
+              v-else
+              class="text-l font-normal text-gray-500 cursor-pointer"
+              @click="changeTitle"
+            >
+              Click to add title...
+            </span>
           </span>
           <input
             v-else
@@ -318,17 +324,17 @@ watch(
     draftDescription.value = req.description ?? ''
     draftTags.value = req.tags ?? ''
     draftAttachments.value = req.attachments ?? null
-    draftProductIds.value = Array.isArray(req.productIds) ? req.productIds.slice() : []
+    draftProductIds.value = getInheritedProductIdsForGroup(currentRequirement.value?.groupId)
 
     if (!isArchitecture.value && req.id) {
-      const linked = requirementsStore.getLinkedArchitecturesForRequirement(req.id)
+      const linkedSet = new Set(requirementsStore.getLinkedArchitecturesForRequirement(req.id))
+      const linked = Array.from(linkedSet)
       draftLinkedArchitectureIds.value = linked.map((a) => a.id)
     } else if (!isArchitecture.value) {
       draftLinkedArchitectureIds.value = []
     } else if (isArchitecture.value && req.id) {
       const linkedSet = new Set(requirementsStore.getLinkedRequirementsForArchitecture(req.id))
       const linked = Array.from(linkedSet)
-      console.log(linked)
       draftLinkedRequirementIds.value = linked.map((a) => a.id)
     } else {
       draftLinkedRequirementIds.value = []
@@ -355,7 +361,10 @@ watch(
 const linkedArchitectures = computed(() => {
   if (isArchitecture.value) return []
   const allArchs = requirementsStore.architectures || []
-  return allArchs.filter((a) => draftLinkedArchitectureIds.value.includes(a.id))
+  const arcSet = new Set(allArchs.filter((a) => draftLinkedArchitectureIds.value.includes(a.id)))
+  console.log('arcSet', arcSet)
+  
+  return Array.from(arcSet)
 })
 
 const availableArchitectures = computed(() => {
@@ -367,12 +376,11 @@ const availableArchitectures = computed(() => {
 const linkedRequirements = computed(() => {
   if (!isArchitecture.value) return []
   const allReqs = requirementsStore.nonArchitectureRequirements || []
-  console.log(draftLinkedRequirementIds.value)
   return allReqs.filter((r) => draftLinkedRequirementIds.value.includes(r.id))
 })
 
 const availableRequirements = computed(() => {
-  if (!isArchitecture.value ) return []
+  if (!isArchitecture.value) return []
   const allReqs = requirementsStore.nonArchitectureRequirements || []
   return allReqs.filter((r) => !draftLinkedRequirementIds.value.includes(r.id))
 })
@@ -456,7 +464,6 @@ function addRequirement(reqId) {
   if (!draftLinkedRequirementIds.value.includes(id)) {
     draftLinkedRequirementIds.value.push(id)
   }
-  console.log(draftLinkedRequirementIds.value)
 }
 
 function removeRequirement(reqId) {
@@ -487,7 +494,6 @@ function ensureTagsExistFromDraft() {
 
   for (const label of labels) {
     if (!tagsStore.allKnownTags.some((t) => t.label === label)) {
-      console.log('Creating missing tag:', label)
       tagService.create(label)
     }
   }
@@ -571,7 +577,7 @@ async function saveAllChanges() {
     const importance = activeImportance.value
 
     const inherited = getInheritedProductIdsForGroup(groupId)
-
+    const productIds = draftProductIds.value;
     const newReq = {
       groupId,
       importance,
@@ -588,18 +594,42 @@ async function saveAllChanges() {
       emit('error', 'Failed: ' + response.response.data.title[0])
       return
     }
+    const siblings = (requirementsStore.requirements || []).filter(
+      (r) =>
+        r.groupId === groupId && r.importance !== 'ARCHITECTURE' && r.importance !== importance,
+    )
+    
+    siblings.forEach(async (r) => {
+      const response = await requirementService.update(r.id, {
+        productIds: [...productIds],
+      })
+      if (response instanceof Error) emit('error', 'Failed: ' + response.response.data.title[0])
+      return
+    })
 
     return close()
   }
 
   const reqId = currentRequirement.value.id
-
+  const productIds = draftProductIds.value;
   const response = await requirementService.update(reqId, {
     title: draftTitle.value,
     description: draftDescription.value,
     tagsIds: tagIds,
     attachments: draftAttachments.value,
     productIds: [...draftProductIds.value],
+  })
+  const groupId = currentRequirement.value.groupId
+  const siblings = (requirementsStore.requirements || []).filter(
+    (r) => r.groupId === groupId && r.importance !== 'ARCHITECTURE' && r.importance !== currentRequirement.value.importance,
+  )
+
+  siblings.forEach(async (r) => {
+    const response = await requirementService.update(r.id, {
+      productIds: [...productIds],
+    })
+    if (response instanceof Error) emit('error', 'Failed: ' + response.response.data.title[0])
+    return
   })
 
   if (response instanceof Error) {
