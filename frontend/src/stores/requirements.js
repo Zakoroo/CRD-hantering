@@ -54,8 +54,10 @@ export const useRequirementsStore = defineStore("requirements", () => {
   };
 
   const getLinkedRequirementsForArchitecture = (archId) => {
+    const arc = getById(archId);
+    if (!arc || !Array.isArray(arc.requirementIds)) return [];
     return nonArchitectureRequirements.value.filter(
-      (r) => Array.isArray(r.architectureIds) && r.architectureIds.includes(archId)
+      (r) => arc.requirementIds.includes(r.id)
     );
   };
 
@@ -125,6 +127,7 @@ export const useRequirementsStore = defineStore("requirements", () => {
     if (!Array.isArray(next.productIds)) next.productIds = [];
 
     requirements.value[index] = next;
+    console.log(requirements.value[index])
   };
 
   const removeRequirement = (id) => {
