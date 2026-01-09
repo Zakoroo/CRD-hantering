@@ -50,7 +50,8 @@ export const useRequirementsStore = defineStore("requirements", () => {
   const getLinkedArchitecturesForRequirement = (reqId) => {
     const req = getById(reqId);
     if (!req || !Array.isArray(req.architectureIds)) return [];
-    return architectures.value.filter((a) => req.architectureIds.includes(a.id));
+    const linkedArcs = new Set(architectures.value.filter((a) => req.architectureIds.includes(a.id)))
+    return Array.from(linkedArcs)
   };
 
   const getLinkedRequirementsForArchitecture = (archId) => {
@@ -84,14 +85,22 @@ export const useRequirementsStore = defineStore("requirements", () => {
 
   const appendRequirement = (req) => {
     if (!req || typeof req !== "object") return;
-    const requirementSet = new Set(requirements.value.push(req));
-    requirements.value = Array.from(requirementSet);
+    requirements.value.push(req)
+    const uniqueMap = new Map()
+    for (const requirement of requirements.value) {
+      uniqueMap.set(requirement.id, requirement)
+    }
+    requirements.value = Array.from(uniqueMap.values())
   }
 
   const appendRequirements = (list) => {
     if (!Array.isArray(list)) return;
-    const requirementSet = new Set(requirements.value.push(...list));
-    requirements.value = Array.from(requirementSet);
+    requirements.value.push(...list)
+    const uniqueMap = new Map()
+    for (const requirement of requirements.value) {
+      uniqueMap.set(requirement.id, requirement)
+    }
+    requirements.value = Array.from(uniqueMap.values())
   };
 
 
