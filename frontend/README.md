@@ -1,86 +1,31 @@
-# CRD Hantering - Frontend
+# Frontend
 
-Vue 3 web application for managing Customer Requirements Documents (CRD).
+The requirements dashboard uses Vue 3, Pinia, Vue Router, PrimeVue, and Tailwind CSS. Axios handles REST calls, and a WebSocket client applies backend change events to the Pinia stores.
 
-## Quick Start
+## Run locally
 
-**TO RUN:**
-```sh
-npm install
-npm run dev
-```
+Use Node.js 20.19+ on the 20.x line or Node.js 22.12+. Start [the backend](../backend/README.md#run-locally) on port 8000 before opening the frontend. The browser connects to the API and WebSocket on port 8000 of the same host.
 
-Then open http://localhost:5173 in your browser.
+For a demo that keeps sample data across refreshes, follow the [preview and sample data steps](../README.md#run-the-demo).
 
-## Tech Stack
-- Vue 3 + Vite
-- Tailwind CSS
-- PrimeVue UI
-- Axios for API
-- Vue Router + Pinia
-
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+For development with hot reload, run from `frontend/`:
 
 ```sh
-npm install
+npm ci
+npm run dev -- --host 127.0.0.1
 ```
 
-### Compile and Hot-Reload for Development
+Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Development mode clears the local database whenever the page initializes. Use a disposable database and choose **DevMode: Seed Database** in the dashboard to load sample data.
 
-```sh
-npm run dev
-```
+The [API playground](http://127.0.0.1:5173/test) shows basic create, list, and delete operations for requirements, products, and tags.
 
-### Compile and Minify for Production
+## Build and tests
 
-```sh
-npm run build
-```
+| Task | Command from `frontend/` |
+| --- | --- |
+| Build the frontend | `npm run build` |
+| Run Vitest once | `npm run test:unit -- --run` |
+| Install Playwright browsers | `npx playwright install` |
+| Run Playwright | `npm run test:e2e` |
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+The Vitest test covers the original `HelloWorld` component. The Playwright smoke test still expects the Vue starter heading, **You did it!**, while the dashboard renders **CRD Management**.
